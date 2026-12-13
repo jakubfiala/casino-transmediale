@@ -14,7 +14,6 @@ jobs:
     steps:
       - name: Set up SSH
         env:
-          USER: ${{ secrets.DEPLOY_USER }}
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
@@ -24,5 +23,6 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
       - name: Deploy
         env:
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           HOST: ${{ secrets.DEPLOY_HOST }}
-        run: ssh "$USER"@"$HOST" deploy
+        run: ssh "$DEPLOY_USER"@"$HOST" deploy
