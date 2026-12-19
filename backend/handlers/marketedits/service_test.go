@@ -88,3 +88,66 @@ func TestEditsByModeratorCreatorOnlyWithHistory(t *testing.T) {
 		t.Fatalf("group by non-creator: %v", err)
 	}
 }
+
+func TestDeleteRefundsOpenBetsAndHidesMarkets(t *testing.T) {
+	db := modelstesting.NewFakeDB(t)
+	user := func(name, userType, status string) models.User {
+		u := modelstesting.GenerateUser(name, 0)
+		u.UserType, u.ModeratorStatus = userType, status
+		return u
+	}
+	mod, admin, susp, bettor := user("mod", "MODERATOR", "active"), user("admin", "ADMIN", "none"), user("susp", "MODERATOR", "suspended"), user("bettor", "REGULAR", "none")
+	open, resolved, child := modelstesting.GenerateMarket(1, "bettor"), modelstesting.GenerateMarket(2, "bettor"), modelstesting.GenerateMarket(10, "bettor")
+	resolved.IsResolved = true
+	group := models.MarketGroup{ID: 5, QuestionTitle: "Who?", Description: "x", CreatorUsername: "bettor", LifecycleStatus: "published"}
+	for _, row := range []any{&mod, &admin, &susp, &bettor, &open, &resolved, &child, &group,
+		&models.MarketGroupMember{GroupID: 5, MarketID: 10, AnswerLabel: "A"},
+		&models.Bet{Username: "bettor", MarketID: 1, Amount: 30, Outcome: "YES"},
+		&models.Bet{Username: "bettor", MarketID: 1, Amount: -10, Outcome: "YES"}, // a sale
+		&models.Bet{Username: "bettor", MarketID: 2, Amount: 50, Outcome: "NO"},
+		&models.Bet{Username: "bettor", MarketID: 10, Amount: 7, Outcome: "YES"}} {
+		if err := db.Create(row).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	svc := NewService(db, security.NewSecurityService())
+	balance := func() int64 {
+		var u models.User
+		db.Where("username = ?", "bettor").First(&u)
+		return u.AccountBalance
+	}
+	start := balance()
+
+	if err := svc.DeleteMarket("susp", 1); !errors.Is(err, ErrNotStaff) {
+		t.Fatalf("suspended moderator: %v", err)
+	}
+	if err := svc.DeleteMarket("bettor", 1); !errors.Is(err, ErrNotStaff) {
+		t.Fatalf("regular user: %v", err)
+	}
+	if err := svc.DeleteMarket("mod", 10); !errors.Is(err, ErrInGroup) {
+		t.Fatalf("grouped market: %v", err)
+	}
+	if err := svc.DeleteMarket("mod", 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.DeleteMarket("admin", 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.DeleteGroup("mod", 5); err != nil {
+		t.Fatal(err)
+	}
+	if got := balance() - start; got != 20+7 {
+		t.Fatalf("refunded %d, want 27 (open market net 20 + group 7, resolved none)", got)
+	}
+	var markets, bets, members, groups int64
+	db.Model(&models.Market{}).Count(&markets)
+	db.Model(&models.Bet{}).Count(&bets)
+	db.Model(&models.MarketGroupMember{}).Count(&members)
+	db.Model(&models.MarketGroup{}).Count(&groups)
+	if markets+bets+members+groups != 0 {
+		t.Fatalf("left visible: %d markets, %d bets, %d members, %d groups", markets, bets, members, groups)
+	}
+	if err := svc.DeleteMarket("mod", 1); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("second delete: %v", err)
+	}
+}

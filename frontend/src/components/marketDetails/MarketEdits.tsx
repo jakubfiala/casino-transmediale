@@ -9,6 +9,7 @@ import UserName from '../users/UserName';
 import Dialog from '../ui/Dialog';
 import Icon from '../ui/Icon';
 import { formatDateTime } from '../../utils/format';
+import { useNavigate } from 'react-router';
 import { setTargetTags, staffTagKeys, targetTagsQuery } from '../../api/staffTagsApi';
 import TagInput from '../tags/TagInput';
 
@@ -193,6 +194,46 @@ export const EditMarketButton = ({ type, id, title, description, token, canEditT
         </form>
       </Dialog>
     </>
+  );
+};
+
+export const DELETE_WARNING = 'Delete this market for everyone? Open bets are refunded to the people who placed them; payouts of a resolved market stay. This can’t be undone from the app.';
+
+export const deleteMarket = (type: Target, id: number | string, token?: string | null) =>
+  authenticatedApiRequest(basePath(type, id), {
+    method: 'DELETE',
+    authToken: token,
+    fallbackMessage: 'Unable to delete the market.',
+    reasonMessages: {
+      AUTHORIZATION_DENIED: 'Only admins and active moderators can delete markets.',
+      INVALID_STATE: 'This answer belongs to a multiple-choice market; delete that market instead.',
+    },
+  });
+
+// Header button for admins and active moderators, next to the edit button.
+export const DeleteMarketButton = ({ type, id, token }: { type: Target; id: number | string; token?: string | null }) => {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const remove = useMutation({
+    mutationFn: () => deleteMarket(type, id, token),
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+      toast('Market deleted.');
+      navigate('/markets', { replace: true });
+    },
+    onError: (error) => toast(error.message, { tone: 'error' }),
+  });
+  return (
+    <button
+      type='button'
+      onClick={() => window.confirm(DELETE_WARNING) && remove.mutate()}
+      disabled={remove.isPending}
+      className='inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-surface-2 hover:text-no disabled:opacity-50'
+      title='Delete market'
+    >
+      <Icon name='trash' size={18} />
+      <span className='sr-only'>Delete market</span>
+    </button>
   );
 };
 

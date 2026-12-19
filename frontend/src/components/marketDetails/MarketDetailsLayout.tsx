@@ -12,7 +12,7 @@ import GroupedMarketDetailsLayout from './GroupedMarketDetailsLayout';
 import MarketAbout from './MarketAbout';
 import { MarketTradeBar, TradeSheet } from './MarketTradeBar';
 import CommentsSection from '../comments/CommentsSection';
-import MarketEditHistory, { EditMarketButton } from './MarketEdits';
+import MarketEditHistory, { DeleteMarketButton, EditMarketButton } from './MarketEdits';
 import { isStaff, targetTagsQuery } from '../../api/staffTagsApi';
 import { useQuery } from '@tanstack/react-query';
 import { ClosedTicket, DetailHeader, PANEL, RelatedMarkets, TicketCard, useRelated, useTradeIntent } from './DetailKit';
@@ -154,7 +154,14 @@ function MarketDetailsTable({
             creatorDisplayName={safeCreator.displayName}
             steward={stewardUsername}
             staffTags={staffTags}
-            actions={(canEditText || canTag) && <EditMarketButton type='market' id={marketId} title={safeMarket.questionTitle ?? ''} description={safeMarket.description ?? ''} token={token} canEditText={canEditText} canTag={canTag} />}
+            actions={
+              (canEditText || canTag) && (
+                <>
+                  <EditMarketButton type='market' id={marketId} title={safeMarket.questionTitle ?? ''} description={safeMarket.description ?? ''} token={token} canEditText={canEditText} canTag={canTag} />
+                  {canTag && <DeleteMarketButton type='market' id={marketId} token={token} />}
+                </>
+              )
+            }
           />
 
           <ResolutionAlert isResolved={safeMarket.isResolved} resolutionResult={safeMarket.resolutionResult} market={safeMarket} />

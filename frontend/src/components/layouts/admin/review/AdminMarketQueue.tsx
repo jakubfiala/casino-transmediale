@@ -21,6 +21,7 @@ import { marketTagSlugs, reviewMarketTagTargetIds } from './marketTags';
 import { ProposalDecision } from './ProposalDecision';
 import { ReviewNotices, ReviewPaginationControls, ReviewSearchBox } from './ReviewControls';
 import { reviewPageSize, reviewRowKey } from './reviewUtils';
+import { DELETE_WARNING, deleteMarket } from '../../../marketDetails/MarketEdits';
 
 import type { LifecycleRow } from '../../profile/MarketLifecycleTable';
 import type { LifecycleMarket } from '../../../../api/types';
@@ -171,11 +172,33 @@ export const AdminMarketQueue = ({ status }: { status: string }) => {
     }
   };
 
-  const renderActions = (market: LifecycleRow) => {
-    if (!tagEditingEnabled) {
-      return null;
+  const removeMarket = async (market: LifecycleRow) => {
+    if (!window.confirm(DELETE_WARNING)) return;
+    setBusyMarketId(reviewRowKey(market));
+    setActionError('');
+    setSuccessMessage('');
+    try {
+      // Group rows always carry their group link.
+      await (market.isMarketGroup ? deleteMarket('group', market.marketGroup!.id, token) : deleteMarket('market', market.id, token));
+      await afterDecision(market);
+      setSuccessMessage(`Deleted “${market.questionTitle}”.`);
+    } catch (err) {
+      setActionError((err as Error).message || 'Unable to delete market.');
+    } finally {
+      setBusyMarketId(null);
     }
+  };
+
+  const renderActions = (market: LifecycleRow) => {
     const key = reviewRowKey(market);
+    const remove = (
+      <button type="button" className="btn btn-sm btn-danger justify-self-start" disabled={busyMarketId === key} onClick={() => removeMarket(market)}>
+        Delete market
+      </button>
+    );
+    if (!tagEditingEnabled) {
+      return remove;
+    }
 
     return (
       <div className="grid min-w-0 gap-3">
@@ -200,6 +223,7 @@ export const AdminMarketQueue = ({ status }: { status: string }) => {
             onReject={() => rejectMarket(market)}
           />
         )}
+        {remove}
       </div>
     );
   };
@@ -242,7 +266,7 @@ export const AdminMarketQueue = ({ status }: { status: string }) => {
         emptyMessage={`No ${status} markets found.`}
         showCreator
         showSteward
-        actions={tagEditingEnabled ? renderActions : null}
+        actions={renderActions}
       />
     </div>
   );

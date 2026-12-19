@@ -43,6 +43,31 @@ func (h *Handler) EditGroup(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func (h *Handler) DeleteMarket(w http.ResponseWriter, r *http.Request) {
+	h.delete(w, r, h.svc.DeleteMarket)
+}
+
+func (h *Handler) DeleteGroup(w http.ResponseWriter, r *http.Request) {
+	h.delete(w, r, h.svc.DeleteGroup)
+}
+
+func (h *Handler) delete(w http.ResponseWriter, r *http.Request, apply func(actor string, id int64) error) {
+	user, authErr := h.auth.CurrentUser(r)
+	if authErr != nil {
+		_ = authhttp.WriteFailure(w, authErr)
+		return
+	}
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	if err := apply(user.Username, id); err != nil {
+		writeError(w, err)
+		return
+	}
+	_ = handlers.WriteResult(w, http.StatusOK, map[string]bool{"deleted": true})
+}
+
 func (h *Handler) MarketHistory(w http.ResponseWriter, r *http.Request) {
 	h.history(w, r, models.CommentTargetMarket)
 }
@@ -103,7 +128,7 @@ func writeError(w http.ResponseWriter, err error) {
 		_ = handlers.WriteFailureWithDetails(w, http.StatusBadRequest, handlers.ReasonValidationFailed, invalid.Message, nil)
 	case errors.Is(err, marketedits.ErrNotFound):
 		_ = handlers.WriteFailure(w, http.StatusNotFound, handlers.ReasonMarketNotFound)
-	case errors.Is(err, marketedits.ErrForbidden):
+	case errors.Is(err, marketedits.ErrForbidden), errors.Is(err, marketedits.ErrNotStaff):
 		_ = handlers.WriteFailure(w, http.StatusForbidden, handlers.ReasonAuthorizationDenied)
 	case errors.Is(err, marketedits.ErrResolved), errors.Is(err, marketedits.ErrInGroup):
 		_ = handlers.WriteFailureWithDetails(w, http.StatusConflict, handlers.ReasonInvalidState, err.Error(), nil)
