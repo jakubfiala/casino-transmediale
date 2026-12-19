@@ -169,34 +169,33 @@ func (s *cachedGlobalLeaderboardService) RefreshGlobalLeaderboardSnapshot(contex
 	}, nil
 }
 
-func TestGlobalLeaderboardReadModel_ServesStaleSnapshotWithoutRefresh(t *testing.T) {
-	generatedAt := time.Now().UTC().Add(-2 * analytics.GlobalLeaderboardSnapshotTargetFreshness)
-	svc := &cachedGlobalLeaderboardService{
-		readModel: &analytics.GlobalLeaderboardReadModel{
-			Entries: []analytics.GlobalUserProfitability{{Username: "cached", Rank: 1}},
-			Freshness: readmodels.NewStaleFreshness(
-				generatedAt,
-				"read_model",
-				analytics.GlobalLeaderboardSnapshotTargetFreshness,
-				false,
-				"bet_accepted",
-				nil,
-			),
-		},
+func TestGlobalLeaderboardReadModel_RefreshesSnapshotsOlderThanMaxAge(t *testing.T) {
+	cached := func(age time.Duration) *cachedGlobalLeaderboardService {
+		return &cachedGlobalLeaderboardService{readModel: &analytics.GlobalLeaderboardReadModel{
+			Entries:   []analytics.GlobalUserProfitability{{Username: "cached", Rank: 1}},
+			Freshness: readmodels.NewFreshness(time.Now().UTC().Add(-age), "read_model", analytics.GlobalLeaderboardSnapshotTargetFreshness, false),
+		}}
 	}
 
-	entries, freshness, err := globalLeaderboardReadModel(context.Background(), svc, 20, 0)
-	if err != nil {
-		t.Fatalf("globalLeaderboardReadModel returned error: %v", err)
+	fresh := cached(5 * time.Second)
+	entries, _, err := globalLeaderboardReadModel(context.Background(), fresh, 20, 0)
+	if err != nil || len(entries) != 1 || entries[0].Username != "cached" || fresh.refreshCalls != 0 {
+		t.Fatalf("fresh snapshot: entries=%+v err=%v refreshes=%d", entries, err, fresh.refreshCalls)
 	}
-	if len(entries) != 1 || entries[0].Username != "cached" {
-		t.Fatalf("expected cached entry, got %+v", entries)
+
+	old := cached(leaderboardMaxAge + time.Second)
+	entries, _, err = globalLeaderboardReadModel(context.Background(), old, 20, 0)
+	if err != nil || len(entries) != 1 || entries[0].Username != "refreshed" || old.refreshCalls != 1 {
+		t.Fatalf("old snapshot: entries=%+v err=%v refreshes=%d", entries, err, old.refreshCalls)
 	}
-	if freshness == nil || !freshness.IsStale {
-		t.Fatalf("expected stale freshness to be served, got %+v", freshness)
-	}
-	if svc.refreshCalls != 0 {
-		t.Fatalf("expected no refresh for stale snapshot, got %d", svc.refreshCalls)
+
+	// While another request is recomputing, the old snapshot is served rather than waiting.
+	busy := cached(leaderboardMaxAge + time.Second)
+	leaderboardRefresh.Lock()
+	entries, _, err = globalLeaderboardReadModel(context.Background(), busy, 20, 0)
+	leaderboardRefresh.Unlock()
+	if err != nil || entries[0].Username != "cached" || busy.refreshCalls != 0 {
+		t.Fatalf("busy refresh: entries=%+v err=%v refreshes=%d", entries, err, busy.refreshCalls)
 	}
 }
 

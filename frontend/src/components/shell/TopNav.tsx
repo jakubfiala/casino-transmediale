@@ -20,7 +20,7 @@ export const isActivePath = (item: Pick<NavItem, 'to' | 'exact'>, location: Pick
   return location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
 };
 
-const BAR_LINKS = new Set(['/markets', '/stats', '/tags', '/polls', '/notifications']);
+const BAR_LINKS = new Set(['/markets', '/leaderboard', '/stats', '/tags', '/polls', '/notifications']);
 
 const BalancePill = ({ username, className = '' }: { username: string | null | undefined; className?: string }) => {
   const { userCredit, loading } = useUserCredit(username);

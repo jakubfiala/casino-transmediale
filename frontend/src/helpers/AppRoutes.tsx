@@ -7,6 +7,7 @@ import Markets from '../pages/markets/Markets';
 import Create from '../pages/create/Create';
 import About from '../pages/about/About';
 import Stats from '../pages/stats/Stats';
+import Leaderboard from '../pages/stats/Leaderboard';
 import Home from '../pages/home/Home';
 import MarketDetails from '../pages/marketDetails/MarketDetails';
 import MarketGroupDetails from '../pages/marketGroupDetails/MarketGroupDetails';
@@ -89,12 +90,15 @@ const AppRoutes = () => {
           <User />
         )
       } />
-      <Route path='/stats' element={
+      <Route path='/leaderboard' element={
         isLoggedIn && mustChangePassword ? (
           <Navigate replace to='/changepassword' />
         ) : (
-          <Stats />
+          <Leaderboard />
         )
+      } />
+      <Route path='/stats' element={
+        mustChangePassword ? <Navigate replace to='/changepassword' /> : isLoggedIn && (auth.usertype === 'ADMIN' || isActiveModerator) ? <Stats /> : <Navigate replace to='/leaderboard' />
       } />
 
       {/* Private Routes for Regular Users Only */}

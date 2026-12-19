@@ -19,7 +19,7 @@ export const openLogin = () => {
   window.dispatchEvent(new CustomEvent(OPEN_LOGIN_EVENT, { detail: { from: window.location.pathname } }));
 };
 
-const SAFE_REDIRECTS = new Set(['/', '/about', '/markets', '/polls', '/stats', '/style']);
+const SAFE_REDIRECTS = new Set(['/', '/about', '/markets', '/polls', '/leaderboard', '/style']);
 
 const destinationAfterLogin = (mustChangePassword: boolean, from: string) => {
   if (mustChangePassword) return '/changepassword';
