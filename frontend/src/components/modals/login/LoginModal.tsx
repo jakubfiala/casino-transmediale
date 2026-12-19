@@ -50,6 +50,11 @@ const LoginModal = ({ isOpen, onClose, onLogin, redirectAfterLogin }: LoginModal
     try {
       const result = await onLogin(username.trim(), password);
       if (result?.success) {
+        // The casino kiosk starts over clean as the new player.
+        if (redirectAfterLogin.startsWith('/games') && !result.mustChangePassword) {
+          window.location.reload();
+          return;
+        }
         onClose();
         navigate(destinationAfterLogin(result.mustChangePassword, redirectAfterLogin));
       }

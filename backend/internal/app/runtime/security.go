@@ -67,7 +67,7 @@ func LoadSecurityConfigFromEnv() (SecurityConfig, error) {
 			Enabled:          getRuntimeBoolEnv("CORS_ENABLED", true),
 			AllowedOrigins:   getRuntimeListEnv("CORS_ALLOW_ORIGINS", "*"),
 			AllowedMethods:   getRuntimeListEnv("CORS_ALLOW_METHODS", "GET,POST,PUT,PATCH,DELETE,OPTIONS"),
-			AllowedHeaders:   getRuntimeListEnv("CORS_ALLOW_HEADERS", "Content-Type,Authorization"),
+			AllowedHeaders:   getRuntimeListEnv("CORS_ALLOW_HEADERS", "Content-Type,Authorization,X-Game-Player"),
 			ExposedHeaders:   getRuntimeListEnv("CORS_EXPOSE_HEADERS", ""),
 			AllowCredentials: getRuntimeBoolEnv("CORS_ALLOW_CREDENTIALS", false),
 			MaxAge:           getRuntimeIntEnv("CORS_MAX_AGE", 600),

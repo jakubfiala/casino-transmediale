@@ -41,6 +41,8 @@ tags:
     description: Free-form market tags for moderators and admins, and the live board of a tag's markets.
   - name: Push
     description: Web Push subscriptions that deliver notifications to browsers.
+  - name: Games
+    description: Casino games at /games - happy hour, players' balances and second-player sign-in.
   - name: Content
     description: CMS-powered homepage content.
 
@@ -6757,6 +6759,268 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
 
+  /v0/games/settings:
+    get:
+      tags: [Games]
+      operationId: getGameSettings
+      summary: Get the casino settings
+      description: Whether happy hour is on. Public.
+      responses:
+        '200':
+          description: Settings returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSettingsEnvelopeResponse'
+        '500':
+          description: Failed to load the settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+    put:
+      tags: [Games]
+      operationId: setGameSettings
+      summary: Switch happy hour on or off
+      description: >
+        Admins and active moderators only. This private action route is blocked with
+        PASSWORD_CHANGE_REQUIRED when the caller must change their password.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameSettings'
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameSettingsEnvelopeResponse'
+        '400':
+          description: Invalid body.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator, or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to save.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/games/me:
+    get:
+      tags: [Games]
+      operationId: getGamePlayer
+      summary: Get the acting player's display name and balance
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: header
+          name: X-Game-Player
+          required: false
+          description: Second-player token from POST /v0/games/players; without it the request acts for the signed-in user.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Player returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamePlayerEnvelopeResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Invalid or expired second-player token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Player not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load the player.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/games/balance:
+    post:
+      tags: [Games]
+      operationId: adjustGameBalance
+      summary: Add or remove money for the acting player
+      description: >
+        A positive amount adds money, a negative one removes it. Each change is at most 100
+        either way, each player may make at most 60 changes a minute, and removing money never
+        takes credit below 0. Balances here are credit (account balance plus the allowed debt),
+        as in the site header. Every change is logged with its game id. This private action
+        route is blocked with PASSWORD_CHANGE_REQUIRED when the caller must change their password.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: header
+          name: X-Game-Player
+          required: false
+          description: Second-player token from POST /v0/games/players; without it the request acts for the signed-in user.
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GameBalanceChange'
+      responses:
+        '200':
+          description: Changed; returns the new balance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameBalanceEnvelopeResponse'
+        '400':
+          description: Invalid body, game id or amount.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Invalid or expired second-player token, or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Player not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '422':
+          description: Not enough money (INSUFFICIENT_BALANCE).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to save.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/games/players:
+    post:
+      tags: [Games]
+      operationId: signInGamePlayer
+      summary: Sign in a second player for a multiplayer game
+      description: >
+        Checks the second player's username and password and returns a token for the
+        X-Game-Player header. The token only works together with the session that requested it,
+        expires after two hours, and doesn't change the browser's own login. Uses the login rate limit.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GamePlayerSignIn'
+      responses:
+        '200':
+          description: Signed in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GamePlayerSignInEnvelopeResponse'
+        '400':
+          description: Invalid body, or the same user as the signed-in one.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Wrong username or password, or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to sign in.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+
   /v0/push/public-key:
     get:
       tags: [Push]
@@ -8093,6 +8357,70 @@ components:
             questionTitle: {type: string}
             description: {type: string}
           required: [questionTitle, description]
+      required: [ok, result]
+
+    GameSettings:
+      type: object
+      properties:
+        happyHour: {type: boolean}
+      required: [happyHour]
+
+    GameSettingsEnvelopeResponse:
+      type: object
+      properties:
+        ok: {type: boolean, enum: [true]}
+        result: {$ref: '#/components/schemas/GameSettings'}
+      required: [ok, result]
+
+    GamePlayerEnvelopeResponse:
+      type: object
+      properties:
+        ok: {type: boolean, enum: [true]}
+        result:
+          type: object
+          properties:
+            displayName: {type: string}
+            balance: {type: integer, format: int64}
+            maxChange: {type: integer, format: int64}
+          required: [displayName, balance, maxChange]
+      required: [ok, result]
+
+    GameBalanceChange:
+      type: object
+      properties:
+        gameId: {type: string, pattern: '^[a-z0-9][a-z0-9-]{0,39}$'}
+        amount: {type: integer, format: int64, minimum: -100, maximum: 100}
+      required: [gameId, amount]
+
+    GameBalanceEnvelopeResponse:
+      type: object
+      properties:
+        ok: {type: boolean, enum: [true]}
+        result:
+          type: object
+          properties:
+            balance: {type: integer, format: int64}
+          required: [balance]
+      required: [ok, result]
+
+    GamePlayerSignIn:
+      type: object
+      properties:
+        username: {type: string}
+        password: {type: string}
+      required: [username, password]
+
+    GamePlayerSignInEnvelopeResponse:
+      type: object
+      properties:
+        ok: {type: boolean, enum: [true]}
+        result:
+          type: object
+          properties:
+            token: {type: string}
+            displayName: {type: string}
+            balance: {type: integer, format: int64}
+          required: [token, displayName, balance]
       required: [ok, result]
 
     DeletedEnvelopeResponse:
