@@ -121,7 +121,7 @@ function MarketDetailsTable({
   // isOpen and canAmend may be '' or null, which every reader treats as false.
   const isOpen = (!safeMarket.isResolved && safeMarket.resolutionDateTime && new Date(safeMarket.resolutionDateTime) > new Date()) as boolean;
   const isSteward = Boolean(username) && String(username).trim() === String(stewardUsername || '').trim();
-  const canResolve = !safeMarket.isResolved && isSteward && Boolean(token);
+  const canResolve = !safeMarket.isResolved && (isSteward || isStaff(usertype, moderatorStatus)) && Boolean(token);
   // Mirrors the server's rule; the server checks again.
   const canEditText = Boolean(isLoggedIn && token && username && username === creatorUsername && usertype === 'MODERATOR' && moderatorStatus === 'active' && !safeMarket.isResolved);
   const canTag = Boolean(isLoggedIn && token && isStaff(usertype, moderatorStatus));
@@ -179,7 +179,7 @@ function MarketDetailsTable({
 
           {canResolve && (
             <div className={`${PANEL} flex flex-wrap items-center justify-between gap-3 px-5 py-4`}>
-              <p className='text-body-sm text-fg-secondary'>You’re the steward of this market.</p>
+              <p className='text-body-sm text-fg-secondary'>{isSteward ? 'You’re the steward of this market.' : 'As a moderator, you can resolve this market.'}</p>
               <ResolveModalButton marketId={marketId} token={token} market={safeMarket} onResolved={handleResolved} />
             </div>
           )}

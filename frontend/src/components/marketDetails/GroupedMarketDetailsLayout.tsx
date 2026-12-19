@@ -152,7 +152,7 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
   const canProposeAnswerAddition =
     isLoggedIn && token && isActiveModerator && sortedAnswers.length > 0 && isFutureClose && lifecycle === 'published' && allUnresolved;
   const canManageAnswerAdditions = canProposeAnswerAddition && isSteward;
-  const canResolveGroup = isLoggedIn && token && sortedAnswers.length > 0 && isSteward && lifecycle === 'published' && allUnresolved;
+  const canResolveGroup = isLoggedIn && token && sortedAnswers.length > 0 && (isSteward || isStaff(usertype, moderatorStatus)) && lifecycle === 'published' && allUnresolved;
   const addAnswerCost = toNumber(frontendConfig?.marketGroups?.multipleChoiceBinary?.addAnswerCost, 0);
 
   // Steward actions (answers added, amendments, approvals) change the group and the market this page sits on.

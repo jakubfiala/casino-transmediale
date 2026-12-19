@@ -60,7 +60,7 @@ func TestReassignMarketStewardRejectsSuspendedModerator(t *testing.T) {
 	}
 }
 
-func TestResolveMarketUsesCurrentStewardAndBlocksFormerCreator(t *testing.T) {
+func TestResolveMarketAllowsStewardAndAnyActiveModerator(t *testing.T) {
 	market := &markets.Market{ID: 12, CreatorUsername: "creator", StewardUsername: "backup", Status: markets.MarketStatusActive, LifecycleStatus: markets.MarketLifecyclePublished, ResolutionDateTime: marketsTestTime().Add(time.Hour)}
 	repo := newResolveRepo(
 		withResolveRepoMarket(market),
@@ -75,16 +75,22 @@ func TestResolveMarketUsesCurrentStewardAndBlocksFormerCreator(t *testing.T) {
 	)
 	usersSvc := newResolveUserService(func(service *resolveUserService) {
 		service.getPublicUserFunc = func(_ context.Context, username string) (*users.PublicUser, error) {
+			if username == "creator" {
+				return &users.PublicUser{Username: username, UserType: string(users.UserTypeRegular)}, nil
+			}
 			return &users.PublicUser{Username: username, UserType: string(users.UserTypeModerator), ModeratorStatus: users.ModeratorStatusActive}, nil
 		}
 	})
 	service := markets.NewService(repo, usersSvc, newNopClock(marketsTestTime()), markets.Config{GameMode: "moderator"})
 
 	if err := service.ResolveMarket(context.Background(), market.ID, "YES", "creator"); !errors.Is(err, markets.ErrUnauthorized) {
-		t.Fatalf("creator resolve error = %v, want ErrUnauthorized", err)
+		t.Fatalf("regular former creator resolve error = %v, want ErrUnauthorized", err)
 	}
 	if err := service.ResolveMarket(context.Background(), market.ID, "YES", "backup"); err != nil {
 		t.Fatalf("steward ResolveMarket returned error: %v", err)
+	}
+	if err := service.ResolveMarket(context.Background(), market.ID, "YES", "othermod"); err != nil {
+		t.Fatalf("non-steward active moderator ResolveMarket returned error: %v", err)
 	}
 }
 
