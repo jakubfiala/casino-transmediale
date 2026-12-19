@@ -1,0 +1,137 @@
+.slots {
+  --cell: clamp(5.5rem, 14vw, 9rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5rem;
+  min-height: 100dvh;
+  padding: 5rem 1.5rem 2rem;
+}
+
+.slots-cabinet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  border-radius: 2rem;
+  background: linear-gradient(180deg, #2a1240, #12081d);
+  border: 3px solid #ff3d9a;
+  box-shadow: 0 0 0 6px #12081d, 0 0 60px rgb(255 61 154 / 0.45), inset 0 0 40px rgb(255 61 154 / 0.2);
+}
+
+.slots-title {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 8px #ff3d9a, 0 0 24px #ff3d9a, 0 0 48px #ff3d9a;
+  animation: slots-flicker 4s infinite;
+}
+
+.slots-window {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: #05030a;
+  box-shadow: inset 0 0 20px #000;
+}
+
+.slots-reel {
+  width: var(--cell);
+  height: var(--cell);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #d9d3e8, #fff 30%, #fff 70%, #d9d3e8);
+}
+
+.slots-strip { will-change: transform; }
+.slots-strip-spin { animation: slots-spin var(--dur) cubic-bezier(0.15, 0.6, 0.25, 1.05) forwards; }
+@keyframes slots-spin {
+  from { transform: translateY(0); filter: blur(0); }
+  20% { filter: blur(2px); }
+  85% { filter: blur(0); }
+  to { transform: translateY(var(--end)); }
+}
+
+.slots-cell {
+  display: grid;
+  width: var(--cell);
+  height: var(--cell);
+  place-items: center;
+  font-size: calc(var(--cell) * 0.55);
+  line-height: 1;
+}
+.slots-seven {
+  font-weight: 900;
+  color: #e0002a;
+  font-family: Georgia, serif;
+  text-shadow: 2px 2px 0 #ffcf4a;
+}
+
+.slots-payline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  background: rgb(255 61 154 / 0.6);
+  box-shadow: 0 0 8px #ff3d9a;
+  pointer-events: none;
+}
+
+.slots-message { min-height: 2rem; font-size: 1.35rem; font-weight: 700; color: #cfc6ea; }
+.slots-message-win { color: #ffcf4a; text-shadow: 0 0 16px #ffcf4a; animation: slots-pop 500ms; }
+
+.slots-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; }
+.slots-meter { display: flex; flex-direction: column; min-width: 8rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: #a79fc4; }
+.slots-meter strong { font-size: 1.75rem; letter-spacing: 0; color: #ffcf4a; font-variant-numeric: tabular-nums; }
+
+.slots-bets { display: flex; align-items: center; gap: 0.5rem; }
+.slots-bets legend { float: left; margin-right: 0.5rem; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; color: #a79fc4; }
+.slots-bets button {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 999px;
+  border: 3px dashed #ffcf4a;
+  background: #3a1a08;
+  color: #ffcf4a;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+.slots-bets button[aria-pressed='true'] { background: #ffcf4a; color: #3a1a08; border-style: solid; box-shadow: 0 0 16px #ffcf4a; }
+
+.slots-spin {
+  min-width: 9rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 30%, #ff7ab8, #ff3d9a 45%, #b0005a);
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  box-shadow: 0 6px 0 #6b0037, 0 0 30px rgb(255 61 154 / 0.6);
+  transition: transform 80ms, box-shadow 80ms;
+}
+.slots-spin:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #6b0037, 0 0 30px rgb(255 61 154 / 0.6); }
+.slots-spin:disabled { filter: grayscale(0.6); opacity: 0.7; }
+.slots button:focus-visible { outline: 3px solid #3de8ff; outline-offset: 3px; }
+
+.slots-paytable { min-width: 16rem; padding: 1.25rem 1.5rem; border-radius: 1.25rem; background: #13101f; border: 1px solid #2d2546; }
+.slots-paytable h2 { margin-bottom: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #a79fc4; }
+.slots-paytable li { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.3rem 0; font-size: 1.15rem; }
+.slots-paytable li span { letter-spacing: 0.15em; }
+.slots-paytable strong { color: #ffcf4a; }
+
+@keyframes slots-flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: 0.6; } 95% { opacity: 1; } 96% { opacity: 0.75; } }
+@keyframes slots-pop { from { transform: scale(0.7); } 60% { transform: scale(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .slots-strip-spin { animation-timing-function: steps(1, end); }
+  .slots-title, .slots-message-win { animation: none; }
+}

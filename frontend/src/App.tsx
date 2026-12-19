@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router } from 'react-router';
+import { BrowserRouter as Router, Route, Routes } from 'react-router';
 import { ErrorBoundary } from 'react-error-boundary';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './api/queryClient';
@@ -10,6 +10,9 @@ import { ThemeProvider } from './components/ui/ThemeProvider';
 import { ToastHost } from './components/ui/Toast';
 import { LoginDialogHost } from './components/modals/login/LoginModal';
 import { PushTip } from './components/notifications/PushSettings';
+
+// The casino kiosk is a separate full-page app; its code loads only there.
+const GamesApp = React.lazy(() => import('./pages/games/GamesApp'));
 import type { FallbackProps } from 'react-error-boundary';
 
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
@@ -63,7 +66,10 @@ function App() {
           <AuthProvider>
             {/* Synchronous location updates, as in v5: the markets search input is bound to ?q= and drops keystrokes inside a transition. */}
             <Router useTransitions={false}>
-              <Shell />
+              <Routes>
+                <Route path='/games/*' element={<React.Suspense fallback={null}><GamesApp /></React.Suspense>} />
+                <Route path='*' element={<Shell />} />
+              </Routes>
             </Router>
           </AuthProvider>
         </QueryClientProvider>

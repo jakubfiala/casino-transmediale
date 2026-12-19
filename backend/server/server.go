@@ -32,6 +32,8 @@ import (
 	metricshandlers "socialpredict/handlers/metrics"
 	"socialpredict/handlers/notifications"
 	notificationshttp "socialpredict/handlers/notifications/http"
+	"socialpredict/handlers/games"
+	gameshttp "socialpredict/handlers/games/http"
 	"socialpredict/handlers/stafftags"
 	stafftagshttp "socialpredict/handlers/stafftags/http"
 	"socialpredict/handlers/webpush"
@@ -455,6 +457,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	}
 
 	onboardingHandler := onboardinghttp.NewHandler(onboarding.NewService(db, usersService), authService, securityConfig.JWTSigningKey)
+	gamesHandler := gameshttp.NewHandler(games.NewService(db, configService.Economics().User.MaximumDebtAllowed, securityConfig.JWTSigningKey), authService)
 	staffTagsHandler := stafftagshttp.NewHandler(stafftags.NewService(db, marketsService), authService)
 	marketEditsHandler := marketeditshttp.NewHandler(marketedits.NewService(db, requestSecurityService), authService)
 	notificationsSvc := notifications.NewService(db)
@@ -520,6 +523,11 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/market-groups/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_deleted", http.HandlerFunc(marketEditsHandler.DeleteGroup)))).Methods("DELETE")
 	router.Handle("/v0/markets/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.MarketHistory))).Methods("GET")
 	router.Handle("/v0/market-groups/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.GroupHistory))).Methods("GET")
+	router.Handle("/v0/games/settings", securityMiddleware(http.HandlerFunc(gamesHandler.GetSettings))).Methods("GET")
+	router.Handle("/v0/games/settings", privateActionMiddleware(http.HandlerFunc(gamesHandler.SetSettings))).Methods("PUT")
+	router.Handle("/v0/games/me", securityMiddleware(http.HandlerFunc(gamesHandler.Me))).Methods("GET")
+	router.Handle("/v0/games/balance", privateActionMiddleware(http.HandlerFunc(gamesHandler.Adjust))).Methods("POST")
+	router.Handle("/v0/games/players", loginSecurityMiddleware(requirePasswordChangeCleared(authService, http.HandlerFunc(gamesHandler.SignInPlayer)))).Methods("POST")
 	router.Handle("/v0/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.List))).Methods("GET")
 	router.Handle("/v0/staff-tags/{tag}/board", securityMiddleware(http.HandlerFunc(staffTagsHandler.Board))).Methods("GET")
 	router.Handle("/v0/markets/{id}/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.GetMarket))).Methods("GET")

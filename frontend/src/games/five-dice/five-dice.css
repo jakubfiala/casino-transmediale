@@ -1,0 +1,97 @@
+.dice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  min-height: 100dvh;
+  padding: 5rem 1.5rem 2rem;
+  background: radial-gradient(ellipse at center, #0f7a4c, #063b24 75%);
+  color: #fdf8ea;
+}
+
+.dice-title {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffcf4a;
+  text-shadow: 0 3px 0 #3a1a08;
+}
+
+.dice-board { display: grid; width: min(100%, 48rem); grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.dice-player {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: rgb(0 0 0 / 0.25);
+  border: 2px solid rgb(255 255 255 / 0.12);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.dice-player-turn { border-color: #ffcf4a; box-shadow: 0 0 30px rgb(255 207 74 / 0.35); }
+.dice-player-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: #b7d8c6; }
+.dice-player-name { font-size: 1.5rem; font-weight: 800; }
+.dice-player-balance { font-weight: 700; color: #ffcf4a; }
+.dice-rounds { margin-top: 0.5rem; font-size: 0.95rem; }
+.dice-rounds li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+.dice-total { margin-top: 0.5rem; font-size: 1.25rem; font-weight: 800; }
+
+.dice-table { display: flex; flex-direction: column; align-items: center; gap: 1.25rem; text-align: center; }
+.dice-turn { font-size: 1.25rem; font-weight: 700; }
+.dice-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
+
+.dice-die {
+  display: grid;
+  --size: clamp(4rem, 12vw, 6rem);
+  box-sizing: border-box;
+  width: var(--size);
+  height: var(--size); /* explicit: a button's grid rows collapse with aspect-ratio alone */
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: calc(var(--size) * 0.14);
+  border-radius: 18%;
+  background: #fbf7ee;
+  box-shadow: 0 6px 0 #c9bfa7, 0 10px 20px rgb(0 0 0 / 0.4);
+  transition: transform 150ms, box-shadow 150ms;
+}
+.dice-die span { display: grid; place-items: center; }
+.dice-pip::after { content: ''; width: 70%; aspect-ratio: 1; border-radius: 999px; background: #1c1c28; }
+.dice-die:not(:disabled):hover { transform: translateY(-3px); }
+.dice-held { transform: translateY(-10px); box-shadow: 0 0 0 4px #ffcf4a, 0 16px 24px rgb(0 0 0 / 0.4); }
+.dice-rolling { animation: dice-tumble 450ms ease-out; }
+@keyframes dice-tumble {
+  0% { transform: rotate(0) translateY(0); }
+  30% { transform: rotate(-25deg) translateY(-24px); }
+  60% { transform: rotate(15deg) translateY(-6px); }
+  100% { transform: rotate(0) translateY(0); }
+}
+
+.dice-hint { max-width: 34rem; color: #cfe6d8; }
+.dice-actions { display: flex; gap: 1rem; }
+.dice-btn {
+  min-width: 8rem;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  background: rgb(0 0 0 / 0.25);
+  color: #fdf8ea;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.dice-btn-gold { border-color: transparent; background: linear-gradient(180deg, #ffe08a, #ffcf4a 55%, #e0a514); color: #2a1a00; box-shadow: 0 4px 0 #8a5a00; }
+.dice-btn-lg { min-width: 12rem; min-height: 4rem; font-size: 1.4rem; }
+.dice-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.dice button:focus-visible { outline: 3px solid #3de8ff; outline-offset: 3px; }
+.dice-link { align-self: flex-start; margin-top: 0.25rem; text-decoration: underline; color: #b7d8c6; }
+
+.dice-stakes { display: flex; align-items: center; gap: 0.6rem; }
+.dice-stakes legend { float: left; margin-right: 0.5rem; font-weight: 700; }
+.dice-stakes button { width: 3.5rem; height: 3.5rem; border-radius: 999px; border: 3px dashed #ffcf4a; background: #3a1a08; color: #ffcf4a; font-weight: 900; font-size: 1.1rem; }
+.dice-stakes button[aria-pressed='true'] { background: #ffcf4a; color: #3a1a08; border-style: solid; }
+
+.dice-result { font-size: 1.75rem; font-weight: 900; color: #ffcf4a; text-shadow: 0 0 20px rgb(255 207 74 / 0.6); }
+.dice-error { padding: 0.6rem 1rem; border-radius: 0.75rem; background: rgb(150 0 30 / 0.6); font-weight: 700; }
+
+@media (max-width: 40rem) { .dice-board { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .dice-rolling { animation: none; } }

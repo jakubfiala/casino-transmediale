@@ -269,7 +269,7 @@ Runtime/bootstrap now validates and freezes the deployment-sensitive security po
 
 - `JWT_SIGNING_KEY` is required at startup; a missing or blank value is a fatal runtime configuration error rather than a deferred login-path failure.
 - `TRUST_PROXY_HEADERS` defaults to `false`; when enabled, the shared client-identity extractor may use `X-Forwarded-For` or `X-Real-IP` for request logging and rate limiting, so production ingress must scrub untrusted forwarded headers before they reach the app.
-- `CORS_ENABLED` defaults to enabled, `CORS_ALLOW_ORIGINS` defaults to `*`, `CORS_ALLOW_METHODS` defaults to `GET,POST,PUT,PATCH,DELETE,OPTIONS`, `CORS_ALLOW_HEADERS` defaults to `Content-Type,Authorization`, and production should override origins explicitly.
+- `CORS_ENABLED` defaults to enabled, `CORS_ALLOW_ORIGINS` defaults to `*`, `CORS_ALLOW_METHODS` defaults to `GET,POST,PUT,PATCH,DELETE,OPTIONS`, `CORS_ALLOW_HEADERS` defaults to `Content-Type,Authorization,X-Game-Player`, and production should override origins explicitly.
 - Security headers continue to be applied by the existing `backend/security` package, but runtime owns HSTS posture through `SECURITY_HSTS_ENABLED`, `SECURITY_HSTS_MAX_AGE`, `SECURITY_HSTS_INCLUDE_SUBDOMAINS`, and `SECURITY_HSTS_PRELOAD`. HSTS is disabled by default until TLS termination ownership is explicit.
 
 ## What This Note Should Not Own
