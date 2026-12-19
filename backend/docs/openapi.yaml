@@ -1093,6 +1093,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
+    delete:
+      tags: [Markets]
+      operationId: deleteMarketGroup
+      summary: Delete the market group
+      description: >
+        Admins and active moderators can delete any market group. All its answer markets are deleted with it. Bets on unresolved markets are
+        refunded to their bettors as an N/A resolution would; payouts of resolved markets stand.
+        The market group and its bets are soft-deleted. This private action route is blocked with
+        PASSWORD_CHANGE_REQUIRED when the caller must change their password.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market group.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedEnvelopeResponse'
+        '400':
+          description: Invalid id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator, or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Market group not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to delete.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
 
   /v0/market-groups/{id}/bets:
     get:
@@ -2314,6 +2377,75 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Failed to save.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+    delete:
+      tags: [Markets]
+      operationId: deleteMarket
+      summary: Delete the market
+      description: >
+        Admins and active moderators can delete any market. Markets in a group are deleted with their group. Bets on unresolved markets are
+        refunded to their bettors as an N/A resolution would; payouts of resolved markets stand.
+        The market and its bets are soft-deleted. This private action route is blocked with
+        PASSWORD_CHANGE_REQUIRED when the caller must change their password.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: Numeric identifier of the market.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        '200':
+          description: Deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletedEnvelopeResponse'
+        '400':
+          description: Invalid id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator, or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: Market not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '409':
+          description: The market belongs to a market group; delete the group instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to delete.
           content:
             application/json:
               schema:
@@ -7961,6 +8093,19 @@ components:
             questionTitle: {type: string}
             description: {type: string}
           required: [questionTitle, description]
+      required: [ok, result]
+
+    DeletedEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          enum: [true]
+        result:
+          type: object
+          properties:
+            deleted: {type: boolean, enum: [true]}
+          required: [deleted]
       required: [ok, result]
 
     MarketEditListEnvelopeResponse:

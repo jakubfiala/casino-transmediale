@@ -516,6 +516,8 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/markets/{id}/description-amendments", privateActionMiddleware(http.HandlerFunc(marketsHandler.ProposeDescriptionAmendment))).Methods("POST")
 	router.Handle("/v0/markets/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_text_edited", http.HandlerFunc(marketEditsHandler.EditMarket)))).Methods("PATCH")
 	router.Handle("/v0/market-groups/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_text_edited", http.HandlerFunc(marketEditsHandler.EditGroup)))).Methods("PATCH")
+	router.Handle("/v0/markets/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_deleted", http.HandlerFunc(marketEditsHandler.DeleteMarket)))).Methods("DELETE")
+	router.Handle("/v0/market-groups/{id}", privateActionMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_deleted", http.HandlerFunc(marketEditsHandler.DeleteGroup)))).Methods("DELETE")
 	router.Handle("/v0/markets/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.MarketHistory))).Methods("GET")
 	router.Handle("/v0/market-groups/{id}/edits", securityMiddleware(http.HandlerFunc(marketEditsHandler.GroupHistory))).Methods("GET")
 	router.Handle("/v0/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.List))).Methods("GET")

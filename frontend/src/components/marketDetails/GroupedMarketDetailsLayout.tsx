@@ -43,7 +43,7 @@ import { groupDataQuery } from './grouped/groupDataQuery';
 import { GroupedResolutionAlert } from './grouped/GroupedResolutionAlert';
 import { GroupedTradePanel } from './grouped/GroupedTradePanel';
 import { GroupedAboutPanel } from './grouped/GroupedAboutPanel';
-import MarketEditHistory, { EditMarketButton } from './MarketEdits';
+import MarketEditHistory, { DeleteMarketButton, EditMarketButton } from './MarketEdits';
 import { isStaff, targetTagsQuery } from '../../api/staffTagsApi';
 import { GroupedChancePanel } from './grouped/GroupedChancePanel';
 import { GroupedStewardPanel } from './grouped/GroupedStewardPanel';
@@ -249,7 +249,10 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
             staffTags={staffTags}
             actions={
               (canEditText || canTag) && (
-                <EditMarketButton type='group' id={groupId} title={group.questionTitle || ''} description={group.description || ''} token={token} canEditText={canEditText} canTag={canTag} />
+                <>
+                  <EditMarketButton type='group' id={groupId} title={group.questionTitle || ''} description={group.description || ''} token={token} canEditText={canEditText} canTag={canTag} />
+                  {canTag && <DeleteMarketButton type='group' id={groupId} token={token} />}
+                </>
               )
             }
           />
