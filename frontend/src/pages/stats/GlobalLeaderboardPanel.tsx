@@ -2,7 +2,7 @@ import LoadingSpinner from '../../components/loaders/LoadingSpinner';
 import { Avatar, CoinAmount } from '../../components/ui/Market';
 import { ActivityTable, Cell, Pager, UserLink } from '../../components/activity/ActivityKit';
 import { ProfitAmount } from '../../components/layouts/activity/leaderboard/LeaderboardActivity';
-import { ComputePrompt, ReportingNotice, SectionHeader } from './StatsKit';
+import { ComputePrompt, ReportingNotice } from './StatsKit';
 import type { GlobalLeaderboardEntry } from '../../api/types';
 import { UserAvatar } from '../../components/users/UserName';
 
@@ -26,7 +26,7 @@ interface GlobalLeaderboardPanelProps {
   leaderboardError: string | null;
   leaderboardLoginRequired: boolean;
   leaderboardFreshnessLabel: string;
-  fetchGlobalLeaderboard: (page?: number) => void;
+  onPage: (page: number) => void;
 }
 
 export const GlobalLeaderboardPanel = ({
@@ -37,26 +37,16 @@ export const GlobalLeaderboardPanel = ({
   leaderboardError,
   leaderboardLoginRequired,
   leaderboardFreshnessLabel,
-  fetchGlobalLeaderboard,
+  onPage,
 }: GlobalLeaderboardPanelProps) => (
   <div className='space-y-6'>
-    <SectionHeader
-      title='Global leaderboard'
-      beta
-      action={
-        <button type='button' onClick={() => fetchGlobalLeaderboard(0)} disabled={leaderboardLoading} className='btn btn-primary shrink-0'>
-          {leaderboardLoading ? 'Calculating…' : globalLeaderboard ? 'Recalculate' : 'Calculate leaderboard'}
-        </button>
-      }
-    >
-      Ranks traders by total profit (position value minus amount spent) across resolved and active markets.
-    </SectionHeader>
+    <header className='space-y-1'>
+      <h1 className='page-title'>Leaderboard</h1>
+      <p className='text-body text-fg-secondary'>Traders ranked by total profit (position value minus amount spent) across resolved and active markets. Updates every 30 seconds.</p>
+    </header>
 
     {leaderboardLoading && !globalLeaderboard && <LoadingSpinner label='Computing leaderboard' />}
     {leaderboardError && <ReportingNotice message={leaderboardError} loginRequired={leaderboardLoginRequired} errorLabel='Could not load the leaderboard' />}
-    {!globalLeaderboard && !leaderboardLoading && !leaderboardError && (
-      <ComputePrompt>Analyses every position across all markets. Choose Calculate leaderboard to run it.</ComputePrompt>
-    )}
 
     {globalLeaderboard && globalLeaderboard.length > 0 && (
       <div aria-busy={leaderboardLoading}>
@@ -88,8 +78,8 @@ export const GlobalLeaderboardPanel = ({
           ))}
         </ActivityTable>
         </div>
-        <Pager page={leaderboardPage} hasNext={canPageLeaderboardForward} onPage={(next) => fetchGlobalLeaderboard(Math.max(0, next))} label='Leaderboard' />
-        {leaderboardFreshnessLabel && <p className='pt-3 text-caption text-fg-muted'>Generated at {leaderboardFreshnessLabel}. Trade confirmations are authoritative.</p>}
+        <Pager page={leaderboardPage} hasNext={canPageLeaderboardForward} onPage={(next) => onPage(Math.max(0, next))} label='Leaderboard' />
+        {leaderboardFreshnessLabel && <p className='pt-3 text-caption text-fg-muted'>Last updated at {leaderboardFreshnessLabel}.</p>}
       </div>
     )}
 

@@ -47,6 +47,7 @@ const useNavigation = () => {
   const markets: NavItem = { to: '/markets', label: 'Markets', icon: 'markets' };
   const polls: NavItem = { to: '/polls', label: 'Polls', icon: 'poll' };
   const stats: NavItem = { to: '/stats', label: isAdmin ? 'System stats' : 'Stats', shortLabel: isAdmin ? 'Stats' : undefined, icon: 'stats' };
+  const leaderboard: NavItem = { to: '/leaderboard', label: 'Leaderboard', icon: 'trophy' };
   const about: NavItem = { to: '/about', label: 'About', icon: 'info' };
   const create: NavItem = { to: '/create', label: 'Create', icon: 'plus' };
   const profile: NavItem = { to: '/profile', label: 'Profile', icon: 'user' };
@@ -66,7 +67,7 @@ const useNavigation = () => {
     ];
     return {
       ...auth,
-      primary: [markets, stats, tags, about],
+      primary: [markets, leaderboard, stats, tags, about],
       admin,
       mobileTabs: [admin[0], markets, stats],
       canCreateMarket,
@@ -75,12 +76,12 @@ const useNavigation = () => {
   }
 
   if (!isLoggedIn) {
-    return { ...auth, primary: [home, markets, stats, about], admin: [], mobileTabs: [home, markets, stats], canCreateMarket, pendingReviewCount };
+    return { ...auth, primary: [home, markets, leaderboard, about], admin: [], mobileTabs: [home, markets, leaderboard], canCreateMarket, pendingReviewCount };
   }
 
-  const primary = [home, markets, ...(canCreateMarket ? [create] : []), stats, ...(isActiveModerator ? [tags] : []), profile, about];
+  const primary = [home, markets, ...(canCreateMarket ? [create] : []), leaderboard, ...(isActiveModerator ? [stats, tags] : []), profile, about];
   const admin: NavItem[] = isActiveModerator ? [{ to: '/profile?tab=Markets', label: 'My market reviews', icon: 'shield' }] : [];
-  const mobileTabs = [home, markets, ...(canCreateMarket ? [create] : [stats]), profile];
+  const mobileTabs = [home, markets, ...(canCreateMarket ? [create] : [leaderboard]), profile];
   return { ...auth, primary, admin, mobileTabs, canCreateMarket, pendingReviewCount };
 };
 

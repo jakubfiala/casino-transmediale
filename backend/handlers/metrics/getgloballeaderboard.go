@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"strconv"
+	"sync"
+	"time"
 
 	"socialpredict/handlers"
 	analytics "socialpredict/internal/domain/analytics"
@@ -36,6 +38,11 @@ func GetGlobalLeaderboardHandler(svc GlobalLeaderboardService) http.HandlerFunc 
 	}
 }
 
+// The leaderboard page polls every 30s, so a snapshot older than that is recomputed on read.
+const leaderboardMaxAge = 30 * time.Second
+
+var leaderboardRefresh sync.Mutex
+
 func globalLeaderboardReadModel(ctx context.Context, svc GlobalLeaderboardService, limit int, offset int) ([]analytics.GlobalUserProfitability, *readmodels.Freshness, error) {
 	readSvc, ok := svc.(GlobalLeaderboardReadModelService)
 	if !ok {
@@ -47,9 +54,21 @@ func globalLeaderboardReadModel(ctx context.Context, svc GlobalLeaderboardServic
 	}
 
 	readModel, err := readSvc.GetGlobalLeaderboardReadModel(ctx, limit, offset)
-	if err == nil && readModel != nil {
+	if err != nil {
+		readModel = nil
+	}
+	if readModel != nil && time.Since(readModel.Freshness.GeneratedAt) < leaderboardMaxAge {
 		return readModel.Entries, &readModel.Freshness, nil
 	}
+	// One recompute at a time: while one runs, others get the previous snapshot instead of piling up.
+	if readModel != nil {
+		if !leaderboardRefresh.TryLock() {
+			return readModel.Entries, &readModel.Freshness, nil
+		}
+	} else {
+		leaderboardRefresh.Lock()
+	}
+	defer leaderboardRefresh.Unlock()
 
 	refreshed, refreshErr := readSvc.RefreshGlobalLeaderboardSnapshot(ctx)
 	if refreshErr == nil && refreshed != nil {

@@ -159,6 +159,10 @@ func (s *Service) ensureMarketGovernanceActor(ctx context.Context, market *Marke
 	if userType == users.UserTypeModerator && moderatorStatus == users.ModeratorStatusSuspended {
 		return ErrUnauthorized
 	}
+	// Any active moderator may resolve any market; the steward still gets the work profit.
+	if userType == users.UserTypeModerator && moderatorStatus == users.ModeratorStatusActive {
+		return nil
+	}
 	if market.StewardedBy(username) {
 		if !s.moderatorModeEnabled() || (userType == users.UserTypeModerator && moderatorStatus == users.ModeratorStatusActive) {
 			return nil
