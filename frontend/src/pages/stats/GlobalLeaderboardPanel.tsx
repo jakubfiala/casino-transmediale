@@ -42,7 +42,6 @@ export const GlobalLeaderboardPanel = ({
   <div className='space-y-6'>
     <header className='space-y-1'>
       <h1 className='page-title'>Leaderboard</h1>
-      <p className='text-body text-fg-secondary'>Traders ranked by total profit (position value minus amount spent) across resolved and active markets. Updates every 30 seconds.</p>
     </header>
 
     {leaderboardLoading && !globalLeaderboard && <LoadingSpinner label='Computing leaderboard' />}
