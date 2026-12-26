@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>DOOM</title>
+    <style>
+      body { margin: 0; background: #000; overflow: hidden; font-family: sans-serif; }
+      #dosbox .dosbox-container { width: 100vw; height: 100vh; }
+      #dosbox .dosbox-canvas { width: 100% !important; height: 100% !important; object-fit: contain; }
+      #dosbox .dosbox-overlay { background: #000 url("https://js-dos.com/cdn/DOOM.png") center / contain no-repeat; }
+      #dosbox .dosbox-start { padding: 1rem; background: rgb(0 0 0 / 0.7); }
+    </style>
+  </head>
+  <body>
+    <div id="dosbox"></div>
+    <script>
+      // The host can't see input inside an iframe, so report it to keep the idle logout away.
+      ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (type) {
+        window.addEventListener(type, function () { parent.postMessage('activity', '*'); }, { capture: true, passive: true });
+      });
+
+      // The sandbox blocks IndexedDB, and js-dos never starts unless its (unused) cache opens, so fake that.
+      Object.defineProperty(window, 'indexedDB', {
+        value: {
+          open: function () {
+            var request = {};
+            setTimeout(function () { request.onsuccess({ target: request }); });
+            return request;
+          },
+        },
+      });
+    </script>
+    <script src="https://js-dos.com/cdn/js-dos-api.js"></script>
+    <script>
+      new Dosbox({
+        id: 'dosbox',
+        onload: function (dosbox) {
+          dosbox.run('https://js-dos.com/cdn/upload/DOOM-@evilution.zip', './DOOM/DOOM.EXE');
+        },
+      });
+    </script>
+  </body>
+</html>
