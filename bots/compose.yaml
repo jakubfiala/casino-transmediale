@@ -19,6 +19,13 @@ services:
     env_file: ./example/.env
     profiles: [example] # opt-in: only runs with --profile example
 
+  swarm:
+    <<: *bot
+    build: ./swarm
+    profiles: [swarm]
+    volumes:
+      - ./swarm/roster:/roster:ro
+
   # Add your bot here, e.g.:
   # mybot:
   #   <<: *bot
