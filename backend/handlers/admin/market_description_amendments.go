@@ -90,7 +90,7 @@ func GetMarketGovernanceSettingsHandler(svc marketDescriptionAmendmentReviewer, 
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		if _, ok := requireAdminForMarketReview(w, r, auth); !ok {
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
 			return
 		}
 		if svc == nil {
@@ -112,7 +112,7 @@ func UpdateMarketGovernanceSettingsHandler(svc marketDescriptionAmendmentReviewe
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -147,7 +147,7 @@ func ListMarketDescriptionAmendmentsHandler(svc marketDescriptionAmendmentReview
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		if _, ok := requireAdminForMarketReview(w, r, auth); !ok {
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
 			return
 		}
 		if svc == nil {
@@ -182,7 +182,7 @@ func ReviewMarketDescriptionAmendmentHandler(svc marketDescriptionAmendmentRevie
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -215,7 +215,7 @@ func ReviewGroupedMarketDescriptionAmendmentsHandler(svc marketDescriptionAmendm
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}

@@ -18,6 +18,7 @@ type marketTagManager interface {
 	ListMarketTags(ctx context.Context, includeInactive bool) ([]dmarkets.MarketTag, error)
 	CreateMarketTag(ctx context.Context, req dmarkets.MarketTagRequest, actorUsername string) (*dmarkets.MarketTag, error)
 	UpdateMarketTag(ctx context.Context, slug string, req dmarkets.MarketTagRequest) (*dmarkets.MarketTag, error)
+	DeleteMarketTag(ctx context.Context, slug string) error
 }
 
 type adminMarketTagRequest struct {
@@ -52,7 +53,7 @@ func ListAdminMarketTagsHandler(svc marketTagManager, auth authsvc.Authenticator
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		if _, ok := requireAdminForMarketReview(w, r, auth); !ok {
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
 			return
 		}
 		if svc == nil {
@@ -79,7 +80,7 @@ func CreateAdminMarketTagHandler(svc marketTagManager, auth authsvc.Authenticato
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -108,7 +109,7 @@ func UpdateAdminMarketTagHandler(svc marketTagManager, auth authsvc.Authenticato
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		if _, ok := requireAdminForMarketReview(w, r, auth); !ok {
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
 			return
 		}
 		if svc == nil {
@@ -132,6 +133,20 @@ func UpdateAdminMarketTagHandler(svc marketTagManager, auth authsvc.Authenticato
 			return
 		}
 		_ = handlers.WriteResult(w, http.StatusOK, marketTagResponseFromDomain(*tag))
+	}
+}
+
+func DeleteAdminMarketTagHandler(svc marketTagManager, auth authsvc.Authenticator) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
+			return
+		}
+		slug := mux.Vars(r)["slug"]
+		if err := svc.DeleteMarketTag(r.Context(), slug); err != nil {
+			writeMarketTagError(w, err)
+			return
+		}
+		_ = handlers.WriteResult(w, http.StatusOK, map[string]string{"slug": slug})
 	}
 }
 

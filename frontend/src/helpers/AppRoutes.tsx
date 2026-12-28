@@ -1,6 +1,7 @@
 import React from 'react';
 import { Route, Routes, Navigate } from 'react-router';
 import { useAuth } from './AuthContent';
+import { isStaff } from './isStaff';
 import ChangePassword from '../pages/changepassword/ChangePassword';
 import Profile from '../pages/profile/Profile';
 import Markets from '../pages/markets/Markets';
@@ -30,11 +31,12 @@ const AppRoutes = () => {
   const isActiveModerator = auth.usertype === 'MODERATOR' && auth.moderatorStatus === 'active';
   const isSuspendedModerator = auth.usertype === 'MODERATOR' && auth.moderatorStatus === 'suspended';
   const canCreateMarket = isRegularUser && !isSuspendedModerator && (!isModeratorMode || isActiveModerator);
+  const staff = isLoggedIn && isStaff(auth.usertype, auth.moderatorStatus);
   const mustChangePassword = isLoggedIn && auth.changePasswordNeeded;
   const renderAdminDashboard = (props = {}) => (
     isLoggedIn && mustChangePassword ? (
       <Navigate replace to='/changepassword' />
-    ) : isLoggedIn && auth.usertype === 'ADMIN' ? (
+    ) : staff ? (
       <AdminDashboard {...props} />
     ) : (
       <Navigate replace to='/' />
@@ -98,7 +100,7 @@ const AppRoutes = () => {
         )
       } />
       <Route path='/stats' element={
-        mustChangePassword ? <Navigate replace to='/changepassword' /> : isLoggedIn && (auth.usertype === 'ADMIN' || isActiveModerator) ? <Stats /> : <Navigate replace to='/leaderboard' />
+        mustChangePassword ? <Navigate replace to='/changepassword' /> : staff ? <Stats /> : <Navigate replace to='/leaderboard' />
       } />
 
       {/* Private Routes for Regular Users Only */}
@@ -116,7 +118,7 @@ const AppRoutes = () => {
       } />
       <Route path='/onboard' element={<Onboard />} />
       <Route path='/tags' element={
-        mustChangePassword ? <Navigate replace to='/changepassword' /> : isLoggedIn && (auth.usertype === 'ADMIN' || isActiveModerator) ? <Tags /> : <Navigate replace to='/' />
+        mustChangePassword ? <Navigate replace to='/changepassword' /> : staff ? <Tags /> : <Navigate replace to='/' />
       } />
       <Route path='/notifications' element={
         !isLoggedIn ? (
@@ -135,8 +137,8 @@ const AppRoutes = () => {
       <Route path='/admin/markets/amendments' element={renderAdminDashboard({ defaultTab: 'Review Markets', defaultReviewTab: 'Description Amendments' })} />
       <Route path='/admin/markets/answer-additions' element={renderAdminDashboard({ defaultTab: 'Review Markets', defaultReviewTab: 'Answer Additions' })} />
       <Route path='/admin/markets/tags' element={renderAdminDashboard({ defaultTab: 'Review Markets', defaultReviewTab: 'Tags' })} />
-      <Route path='/admin/users' element={renderAdminDashboard({ defaultTab: 'User Governance' })} />
-      <Route path='/admin/users/add' element={renderAdminDashboard({ defaultTab: 'User Governance', defaultUserTab: 'Add User' })} />
+      <Route path='/admin/users' element={auth.usertype === 'ADMIN' ? renderAdminDashboard({ defaultTab: 'User Governance' }) : <Navigate replace to='/admin' />} />
+      <Route path='/admin/users/add' element={auth.usertype === 'ADMIN' ? renderAdminDashboard({ defaultTab: 'User Governance', defaultUserTab: 'Add User' }) : <Navigate replace to='/admin' />} />
       <Route path='/admin/cms' element={renderAdminDashboard({ defaultTab: 'CMS' })} />
       <Route path='/admin' element={renderAdminDashboard()} />
 

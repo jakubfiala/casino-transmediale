@@ -57,7 +57,7 @@ func ListMarketGroupAnswerAdditionsHandler(svc marketGroupAnswerAdditionReviewer
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		if _, ok := requireAdminForMarketReview(w, r, auth); !ok {
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
 			return
 		}
 		if svc == nil {
@@ -92,7 +92,7 @@ func ReviewMarketGroupAnswerAdditionHandler(svc marketGroupAnswerAdditionReviewe
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}

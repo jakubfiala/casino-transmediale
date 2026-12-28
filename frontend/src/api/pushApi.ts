@@ -56,6 +56,10 @@ export const disablePush = async (token: Token) => {
   if (!pushSupported()) return;
   const sub = await currentSubscription();
   if (!sub) return;
-  await post('/v0/push/subscriptions', { endpoint: sub.endpoint }, token, 'DELETE');
-  await sub.unsubscribe();
+  try {
+    await post('/v0/push/subscriptions', { endpoint: sub.endpoint }, token, 'DELETE');
+  } finally {
+    // An expired login can't delete the server's copy, but this browser must still stop receiving.
+    await sub.unsubscribe();
+  }
 };

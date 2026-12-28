@@ -9,9 +9,10 @@ import UserName from '../users/UserName';
 import Dialog from '../ui/Dialog';
 import Icon from '../ui/Icon';
 import { formatDateTime } from '../../utils/format';
-import { useNavigate } from 'react-router';
-import { setTargetTags, staffTagKeys, targetTagsQuery } from '../../api/staffTagsApi';
-import TagInput from '../tags/TagInput';
+import { Link, useNavigate } from 'react-router';
+import { updateMarketGroupTags, updateMarketTags } from '../../api/moderationApi';
+import { marketTagsQuery } from '../../api/setupQueries';
+import { MAX_MARKET_TAGS, TagPicker } from '../markets/TagPicker';
 
 type Target = 'market' | 'group';
 
@@ -76,6 +77,7 @@ interface EditMarketButtonProps {
   id: number | string;
   title: string;
   description: string;
+  tags: Array<{ slug: string; displayName: string }>;
   token?: string | null;
   // The market's creator, as an active moderator, while unresolved (the server checks again).
   canEditText: boolean;
@@ -86,17 +88,21 @@ interface EditMarketButtonProps {
 const sameTags = (a: string[], b: string[]) => a.length === b.length && a.every((t) => b.includes(t));
 
 // Header button that opens the edit dialog: title and description for the creator, tags for staff.
-export const EditMarketButton = ({ type, id, title, description, token, canEditText, canTag }: EditMarketButtonProps) => {
+export const EditMarketButton = ({ type, id, title, description, tags, token, canEditText, canTag }: EditMarketButtonProps) => {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [draftTitle, setDraftTitle] = useState(title);
   const [draftDescription, setDraftDescription] = useState(description);
-  const savedTags = useQuery(targetTagsQuery(type, id, token, canTag && open));
-  const [draftTags, setDraftTags] = useState<string[] | null>(null);
-  const tags = draftTags ?? savedTags.data ?? [];
+  const savedSlugs = tags.map((t) => t.slug);
+  const [draftSlugs, setDraftSlugs] = useState(savedSlugs);
+  const activeTags = useQuery({ ...marketTagsQuery(), enabled: canTag && open });
+  // The market may carry tags that were deactivated since; list those too so they can be removed.
+  const active = activeTags.data?.tags || [];
+  const tagChoices = [...active, ...tags.filter((t) => !active.some((a) => a.slug === t.slug))];
+  const toggleTag = (slug: string) => setDraftSlugs((current) => (current.includes(slug) ? current.filter((s) => s !== slug) : [...current, slug]));
 
   const textChanged = canEditText && !(draftTitle.trim() === title.trim() && draftDescription.trim() === description.trim());
-  const tagsChanged = canTag && draftTags !== null && !sameTags(draftTags, savedTags.data ?? []);
+  const tagsChanged = canTag && !sameTags(draftSlugs, savedSlugs);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -113,17 +119,14 @@ export const EditMarketButton = ({ type, id, title, description, token, canEditT
           },
         });
       }
-      if (tagsChanged) await setTargetTags(type, id, draftTags!, token);
+      if (tagsChanged) await (type === 'group' ? updateMarketGroupTags({ groupId: id, token, tagSlugs: draftSlugs }) : updateMarketTags({ marketId: id, token, tagSlugs: draftSlugs }));
     },
     onSuccess: () => {
-      if (textChanged) {
-        // A group's answer markets change with it, so refresh every market on the page.
-        queryClient.invalidateQueries({ queryKey: type === 'group' ? ['market'] : queryKeys.market(id) });
-        if (type === 'group') queryClient.invalidateQueries({ queryKey: queryKeys.group(id) });
-        queryClient.invalidateQueries({ queryKey: queryKeys.feeds() });
-        queryClient.invalidateQueries({ queryKey: historyKey(type, id) });
-      }
-      if (tagsChanged) queryClient.invalidateQueries({ queryKey: staffTagKeys.all });
+      // A group's answer markets change with it, so refresh every market on the page.
+      queryClient.invalidateQueries({ queryKey: type === 'group' ? ['market'] : queryKeys.market(id) });
+      if (type === 'group') queryClient.invalidateQueries({ queryKey: queryKeys.group(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.feeds() });
+      if (textChanged) queryClient.invalidateQueries({ queryKey: historyKey(type, id) });
       setOpen(false);
       toast('Market updated.');
     },
@@ -132,7 +135,7 @@ export const EditMarketButton = ({ type, id, title, description, token, canEditT
   const show = () => {
     setDraftTitle(title);
     setDraftDescription(description);
-    setDraftTags(null);
+    setDraftSlugs(savedSlugs);
     save.reset();
     setOpen(true);
   };
@@ -180,16 +183,18 @@ export const EditMarketButton = ({ type, id, title, description, token, canEditT
           )}
           {canTag && (
             <div>
-              <label htmlFor={`${formId}-tags`} className='field-label'>Staff tags</label>
-              {savedTags.isPending ? (
+              <p className='field-label'>Tags</p>
+              {activeTags.isPending ? (
                 <p className='text-body-sm text-fg-muted'>Loading tags…</p>
               ) : (
-                <TagInput id={`${formId}-tags`} value={tags} onChange={setDraftTags} />
+                <TagPicker tags={tagChoices} selectedSlugs={draftSlugs} onToggle={toggleTag} />
               )}
-              <p className='field-hint'>Only admins and moderators see these. Use them to gather markets on the Tags page.</p>
+              <p className='field-hint'>
+                Up to {MAX_MARKET_TAGS}. <Link to='/admin/markets/tags' className='link'>Manage tags</Link>
+              </p>
             </div>
           )}
-          {savedTags.isError && <InlineAlert>{savedTags.error.message}</InlineAlert>}
+          {activeTags.isError && <InlineAlert>{activeTags.error.message}</InlineAlert>}
           {save.isError && <InlineAlert>{save.error.message}</InlineAlert>}
         </form>
       </Dialog>

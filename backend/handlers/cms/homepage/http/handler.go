@@ -45,12 +45,12 @@ type updateReq struct {
 }
 
 func (h *Handler) AdminUpdate(w http.ResponseWriter, r *http.Request) {
-	// Validate admin access
+	// Validate staff access
 	if h.auth == nil {
 		_ = handlers.WriteFailure(w, http.StatusInternalServerError, handlers.ReasonInternalError)
 		return
 	}
-	admin, authErr := h.auth.RequireAdmin(r)
+	admin, authErr := authsvc.RequireStaff(h.auth, r)
 	if authErr != nil {
 		_ = authhttp.WriteFailure(w, authErr)
 		return

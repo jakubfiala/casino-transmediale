@@ -641,7 +641,7 @@ func TestMarketReviewHandlersReturnFailureReasons(t *testing.T) {
 			name: "approve wrong state",
 			handler: ApproveMarketHandler(marketReviewServiceMock{approveFn: func(context.Context, int64, string, bool) (*dmarkets.Market, error) {
 				return nil, dmarkets.ErrInvalidState
-			}}, marketReviewAuthMock{admin: &dusers.User{Username: "admin"}}),
+			}}, marketReviewAuthMock{admin: &dusers.User{Username: "admin", UserType: string(dusers.UserTypeAdmin)}}),
 			body:       `{"confirm":true}`,
 			wantStatus: http.StatusConflict,
 			wantReason: handlers.ReasonInvalidState,
@@ -650,7 +650,7 @@ func TestMarketReviewHandlersReturnFailureReasons(t *testing.T) {
 			name: "reject invalid input",
 			handler: RejectMarketHandler(marketReviewServiceMock{rejectFn: func(context.Context, int64, string, string) (*dmarkets.Market, error) {
 				return nil, dmarkets.ErrInvalidInput
-			}}, marketReviewAuthMock{admin: &dusers.User{Username: "admin"}}),
+			}}, marketReviewAuthMock{admin: &dusers.User{Username: "admin", UserType: string(dusers.UserTypeAdmin)}}),
 			body:       `{"reason":""}`,
 			wantStatus: http.StatusBadRequest,
 			wantReason: handlers.ReasonValidationFailed,

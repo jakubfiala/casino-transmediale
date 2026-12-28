@@ -26,28 +26,28 @@ import (
 	cmssocialhttp "socialpredict/handlers/cms/socialshare/http"
 	"socialpredict/handlers/comments"
 	commentshttp "socialpredict/handlers/comments/http"
+	"socialpredict/handlers/games"
+	gameshttp "socialpredict/handlers/games/http"
 	"socialpredict/handlers/marketedits"
 	marketeditshttp "socialpredict/handlers/marketedits/http"
 	marketshandlers "socialpredict/handlers/markets"
 	metricshandlers "socialpredict/handlers/metrics"
 	"socialpredict/handlers/notifications"
 	notificationshttp "socialpredict/handlers/notifications/http"
-	"socialpredict/handlers/games"
-	gameshttp "socialpredict/handlers/games/http"
-	"socialpredict/handlers/stafftags"
-	stafftagshttp "socialpredict/handlers/stafftags/http"
-	"socialpredict/handlers/webpush"
-	webpushhttp "socialpredict/handlers/webpush/http"
 	"socialpredict/handlers/onboarding"
 	onboardinghttp "socialpredict/handlers/onboarding/http"
 	positionshandlers "socialpredict/handlers/positions"
 	"socialpredict/handlers/publicnames"
 	setuphandlers "socialpredict/handlers/setup"
 	statshandlers "socialpredict/handlers/stats"
+	"socialpredict/handlers/tagboard"
+	tagboardhttp "socialpredict/handlers/tagboard/http"
 	usershandlers "socialpredict/handlers/users"
 	usercredit "socialpredict/handlers/users/credit"
 	privateuser "socialpredict/handlers/users/privateuser"
 	publicuser "socialpredict/handlers/users/publicuser"
+	"socialpredict/handlers/webpush"
+	webpushhttp "socialpredict/handlers/webpush/http"
 	"socialpredict/internal/app"
 	"socialpredict/internal/app/readmodelinvalidation"
 	appruntime "socialpredict/internal/app/runtime"
@@ -458,7 +458,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 
 	onboardingHandler := onboardinghttp.NewHandler(onboarding.NewService(db, usersService), authService, securityConfig.JWTSigningKey)
 	gamesHandler := gameshttp.NewHandler(games.NewService(db, configService.Economics().User.MaximumDebtAllowed, securityConfig.JWTSigningKey), authService)
-	staffTagsHandler := stafftagshttp.NewHandler(stafftags.NewService(db, marketsService), authService)
+	tagBoardHandler := tagboardhttp.NewHandler(tagboard.NewService(marketsService), authService)
 	marketEditsHandler := marketeditshttp.NewHandler(marketedits.NewService(db, requestSecurityService), authService)
 	notificationsSvc := notifications.NewService(db)
 	marketsHandler.SetResolutionNotifier(notificationsSvc)
@@ -528,12 +528,6 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/games/me", securityMiddleware(http.HandlerFunc(gamesHandler.Me))).Methods("GET")
 	router.Handle("/v0/games/balance", privateActionMiddleware(http.HandlerFunc(gamesHandler.Adjust))).Methods("POST")
 	router.Handle("/v0/games/players", loginSecurityMiddleware(requirePasswordChangeCleared(authService, http.HandlerFunc(gamesHandler.SignInPlayer)))).Methods("POST")
-	router.Handle("/v0/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.List))).Methods("GET")
-	router.Handle("/v0/staff-tags/{tag}/board", securityMiddleware(http.HandlerFunc(staffTagsHandler.Board))).Methods("GET")
-	router.Handle("/v0/markets/{id}/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.GetMarket))).Methods("GET")
-	router.Handle("/v0/markets/{id}/staff-tags", privateActionMiddleware(http.HandlerFunc(staffTagsHandler.SetMarket))).Methods("PUT")
-	router.Handle("/v0/market-groups/{id}/staff-tags", securityMiddleware(http.HandlerFunc(staffTagsHandler.GetGroup))).Methods("GET")
-	router.Handle("/v0/market-groups/{id}/staff-tags", privateActionMiddleware(http.HandlerFunc(staffTagsHandler.SetGroup))).Methods("PUT")
 	router.Handle("/v0/markets/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForMarket))).Methods("GET")
 	router.Handle("/v0/markets/{id}/comments", privateActionMiddleware(http.HandlerFunc(commentsHandler.CreateForMarket))).Methods("POST")
 	router.Handle("/v0/market-groups/{id}/comments", securityMiddleware(http.HandlerFunc(commentsHandler.ListForGroup))).Methods("GET")
@@ -545,6 +539,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/markets/{id}/leaderboard", securityMiddleware(http.HandlerFunc(marketsHandler.MarketLeaderboard))).Methods("GET")
 	router.Handle("/v0/markets/{id}/projection", securityMiddleware(http.HandlerFunc(marketsHandler.ProjectProbability))).Methods("GET")
 	router.Handle("/v0/market-tags", securityMiddleware(marketshandlers.ListMarketTagsHandler(marketsService))).Methods("GET")
+	router.Handle("/v0/market-tags/{slug}/board", securityMiddleware(http.HandlerFunc(tagBoardHandler.Board))).Methods("GET")
 	router.Handle("/v0/marketprojection/{marketId}/{amount}/{outcome}", securityMiddleware(marketshandlers.ProjectNewProbabilityHandler(marketsService))).Methods("GET")
 	router.Handle("/v0/marketprojection/{marketId}/{amount}/{outcome}/", securityMiddleware(marketshandlers.ProjectNewProbabilityHandler(marketsService))).Methods("GET")
 
@@ -618,6 +613,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/admin/market-tags", securityMiddleware(adminhandlers.ListAdminMarketTagsHandler(marketsService, authService))).Methods("GET")
 	router.Handle("/v0/admin/market-tags", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "tag_catalog_changed", adminhandlers.CreateAdminMarketTagHandler(marketsService, authService)))).Methods("POST")
 	router.Handle("/v0/admin/market-tags/{slug}", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "tag_catalog_changed", adminhandlers.UpdateAdminMarketTagHandler(marketsService, authService)))).Methods("PATCH")
+	router.Handle("/v0/admin/market-tags/{slug}", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "tag_catalog_changed", adminhandlers.DeleteAdminMarketTagHandler(marketsService, authService)))).Methods("DELETE")
 
 	router.HandleFunc("/v0/content/home", homepageHandler.PublicGet).Methods("GET")
 	router.Handle("/v0/admin/content/home", securityMiddleware(http.HandlerFunc(homepageHandler.AdminUpdate))).Methods("PUT")

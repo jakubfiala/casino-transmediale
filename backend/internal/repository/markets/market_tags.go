@@ -81,6 +81,38 @@ func (r *GormRepository) UpdateMarketTag(ctx context.Context, slug string, updat
 	return &out, nil
 }
 
+// DeleteMarketTag hard-deletes the tag, so its slug can be used again, with everything that points at it:
+// market assignments, topic pins and the topic's own page layout.
+func (r *GormRepository) DeleteMarketTag(ctx context.Context, slug string) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var tag models.MarketTag
+		if err := tx.Where("slug = ?", slug).First(&tag).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return dmarkets.ErrInvalidInput
+			}
+			return err
+		}
+		if err := tx.Unscoped().Where("tag_id = ?", tag.ID).Delete(&models.MarketTagAssignment{}).Error; err != nil {
+			return err
+		}
+		// A tag may share its slug with a built-in page, which must survive it.
+		topicPages := tx.Model(&models.MarketDiscoveryPage{}).Select("id").Where("slug = ? AND slug NOT IN ?", slug, []string{"markets", "topic-template"})
+		if err := tx.Unscoped().Where("(pin_type = ? AND target_page_slug = ?) OR (scope_type = ? AND scope_id IN (?))", "discovery_page", slug, "page", topicPages).
+			Delete(&models.MarketDiscoveryPin{}).Error; err != nil {
+			return err
+		}
+		if err := tx.Unscoped().Where("slug = ? AND slug NOT IN ?", slug, []string{"markets", "topic-template"}).Delete(&models.MarketDiscoveryPage{}).Error; err != nil {
+			return err
+		}
+		// Any other page limited to this tag would come up empty; show all markets there instead.
+		if err := tx.Model(&models.MarketDiscoveryPage{}).Where("primary_tag_slug = ?", slug).
+			Updates(map[string]any{"primary_tag_slug": "", "search_scope": "all"}).Error; err != nil {
+			return err
+		}
+		return tx.Unscoped().Delete(&tag).Error
+	})
+}
+
 func (r *GormRepository) SetMarketTags(ctx context.Context, marketID int64, tagSlugs []string, assignedBy string, source string, assignedAt time.Time) ([]dmarkets.MarketTag, error) {
 	if marketID <= 0 {
 		return nil, dmarkets.ErrInvalidInput
@@ -90,10 +122,12 @@ func (r *GormRepository) SetMarketTags(ctx context.Context, marketID int64, tagS
 		return nil, err
 	}
 
+	// An inactive tag may stay where it already is, but not be newly assigned.
+	assigned := r.db.Model(&models.MarketTagAssignment{}).Select("tag_id").Where("market_id = ?", marketID)
 	var tags []models.MarketTag
 	if len(normalized) > 0 {
 		if err := r.db.WithContext(ctx).
-			Where("slug IN ? AND is_active = ?", normalized, true).
+			Where("slug IN ? AND (is_active = ? OR id IN (?))", normalized, true, assigned).
 			Order("sort_order ASC, display_name ASC, slug ASC").
 			Find(&tags).Error; err != nil {
 			return nil, err
@@ -137,10 +171,13 @@ func (r *GormRepository) SetMarketGroupTags(ctx context.Context, groupID int64, 
 		return nil, err
 	}
 
+	// An inactive tag may stay where it already is, but not be newly assigned.
+	members := r.db.Model(&models.MarketGroupMember{}).Select("market_id").Where("group_id = ?", groupID)
+	assigned := r.db.Model(&models.MarketTagAssignment{}).Select("tag_id").Where("market_id IN (?)", members)
 	var tags []models.MarketTag
 	if len(normalized) > 0 {
 		if err := r.db.WithContext(ctx).
-			Where("slug IN ? AND is_active = ?", normalized, true).
+			Where("slug IN ? AND (is_active = ? OR id IN (?))", normalized, true, assigned).
 			Order("sort_order ASC, display_name ASC, slug ASC").
 			Find(&tags).Error; err != nil {
 			return nil, err

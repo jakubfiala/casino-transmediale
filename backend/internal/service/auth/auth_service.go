@@ -54,6 +54,18 @@ func (a *AuthService) RequireUser(r *http.Request) (*dusers.User, *AuthError) {
 	return a.RequireUserFromToken(r.Context(), tokenString)
 }
 
+// RequireStaff admits admins and active moderators.
+func RequireStaff(auth Authenticator, r *http.Request) (*dusers.User, *AuthError) {
+	user, authErr := auth.CurrentUser(r)
+	if authErr != nil {
+		return nil, authErr
+	}
+	if dusers.NormalizeUserType(user.UserType) != dusers.UserTypeAdmin && !user.IsActiveModerator() {
+		return nil, newAuthError(ErrorKindAdminRequired)
+	}
+	return user, nil
+}
+
 // RequireAdmin ensures the current user is authenticated and has admin privileges.
 func (a *AuthService) RequireAdmin(r *http.Request) (*dusers.User, *AuthError) {
 	tokenString, authErr := tokenFromRequest(r)

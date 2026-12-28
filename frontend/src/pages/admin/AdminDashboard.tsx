@@ -3,11 +3,14 @@ import ModeratorMarketReview from '../../components/layouts/admin/ModeratorMarke
 import UserQueue from '../../components/layouts/admin/UserQueue';
 import CmsDashboard from './CmsDashboard';
 import SiteTabs from '../../components/tabs/SiteTabs';
+import { useAuth } from '../../helpers/AuthContent';
 
 function AdminDashboard({ defaultTab = 'Review Markets', defaultReviewTab = 'Pending Review', defaultUserTab = 'Non-Moderators' }) {
+  const { usertype } = useAuth();
   const tabsData = [
     { label: 'Review Markets', content: <ModeratorMarketReview defaultTab={defaultReviewTab} /> },
-    { label: 'User Governance', content: <UserQueue defaultTab={defaultUserTab} /> },
+    // Managing users is the one thing moderators can't do.
+    ...(usertype === 'ADMIN' ? [{ label: 'User Governance', content: <UserQueue defaultTab={defaultUserTab} /> }] : []),
     { label: 'CMS', content: <CmsDashboard /> },
   ];
 

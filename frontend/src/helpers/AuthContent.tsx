@@ -1,10 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import { apiRequest } from '../api/httpClient';
+import { apiRequest, TOKEN_REJECTED_EVENT } from '../api/httpClient';
 import { authStorage } from '../api/authStorage';
 import { useQueryClient } from '@tanstack/react-query';
 import { privateProfileQuery } from '../api/userQueries';
 import type { LoginResponse } from '../api/types';
 import { disablePush } from '../api/pushApi';
+import { toast } from '../components/ui/Toast';
 
 interface AuthState {
     isLoggedIn: boolean;
@@ -30,7 +31,7 @@ export interface AuthContextValue extends Omit<AuthState, 'token'> {
     logout: () => void;
 }
 
-const decodeJwtPayload = (token: string | null): { username?: string } | null => {
+const decodeJwtPayload = (token: string | null): { username?: string; exp?: number } | null => {
     if (!token) return null;
 
     try {
@@ -46,9 +47,13 @@ const decodeJwtPayload = (token: string | null): { username?: string } | null =>
     }
 };
 
+// exp is in unix seconds; a token without one never counts as expired here.
+const isExpired = (exp?: number) => exp !== undefined && Date.now() >= exp * 1000;
+
 const getStoredAuthState = (): AuthState => {
-    const token = authStorage.getToken();
-    const tokenPayload = decodeJwtPayload(token);
+    const storedToken = authStorage.getToken();
+    const tokenPayload = decodeJwtPayload(storedToken);
+    const token = isExpired(tokenPayload?.exp) ? null : storedToken;
     const storedUsername = authStorage.getUsername();
     const normalizedUsername = storedUsername && storedUsername !== 'undefined'
         ? storedUsername
@@ -134,7 +139,9 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         authStorage.clearLegacyPasswordChangeFlag();
         const storedState = getStoredAuthState();
-        if (storedState.token) {
+        if (!storedState.token && authStorage.getToken()) {
+            endSession(authStorage.getToken());
+        } else if (storedState.token) {
             if (storedState.username) {
                 authStorage.setUsername(storedState.username);
             }
@@ -190,6 +197,36 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
             changePasswordNeeded: null,
         });
     };
+
+    const endSession = (token: string | null) => {
+        if (authStorage.getToken() !== token) {
+            // Another tab already logged out or in again: follow it instead of wiping its session.
+            queryClient.clear();
+            setAuthState(getStoredAuthState());
+            return;
+        }
+        logout();
+        toast('Your session has expired. Please log in again.', { tone: 'info' });
+    };
+
+    useEffect(() => {
+        const { token } = authState;
+        if (!token) return undefined;
+
+        const exp = decodeJwtPayload(token)?.exp;
+        // An interval, not one long timeout, which would run late after the device sleeps.
+        const timer = window.setInterval(() => {
+            if (isExpired(exp)) endSession(token);
+        }, 10_000);
+        const onRejected = (event: Event) => {
+            if ((event as CustomEvent<string>).detail === token) endSession(token);
+        };
+        window.addEventListener(TOKEN_REJECTED_EVENT, onRejected);
+        return () => {
+            window.clearInterval(timer);
+            window.removeEventListener(TOKEN_REJECTED_EVENT, onRejected);
+        };
+    }, [authState.token]);
 
     return (
         <AuthContext.Provider value={{ ...authState, login, logout, startSession }}>

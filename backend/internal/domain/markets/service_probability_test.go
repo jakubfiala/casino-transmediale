@@ -255,6 +255,10 @@ func (r *projectionRepo) UpdateMarketTag(ctx context.Context, slug string, updat
 	return r.updateMarketTagFunc(ctx, slug, update)
 }
 
+func (r *projectionRepo) DeleteMarketTag(context.Context, string) error {
+	return errUnexpectedMarketsTestCall
+}
+
 func (r *projectionRepo) SetMarketTags(ctx context.Context, marketID int64, tagSlugs []string, assignedBy string, source string, assignedAt time.Time) ([]markets.MarketTag, error) {
 	if r.setMarketTagsFunc == nil {
 		return nil, errUnexpectedMarketsTestCall

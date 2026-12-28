@@ -178,7 +178,9 @@ function Markets() {
   const cmsTitle = layout.title && layout.title !== defaultDiscoveryLayout.title ? layout.title : '';
   // status is always one of STATUS_OPTIONS.
   const statusTitle = status === 'active' ? 'All markets' : `${STATUS_OPTIONS.find((o) => o.value === status)!.label} markets`;
-  const title = query ? `Results for “${query}”` : topicSlug ? layout.title || slugTitle(topicSlug) : status === 'active' && cmsTitle ? cmsTitle : statusTitle;
+  // Until someone gives a topic page its own title it is named after the slug; the tag's name is the current one.
+  const topicTitle = layout.title && layout.title !== slugTitle(topicSlug) ? layout.title : tagsBySlug[topicSlug]?.displayName || slugTitle(topicSlug);
+  const title = query ? `Results for “${query}”` : topicSlug ? topicTitle : status === 'active' && cmsTitle ? cmsTitle : statusTitle;
 
   return (
     <div className='-mt-5 md:-mt-8'>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../helpers/AuthContent';
-import { isStaff } from '../../api/staffTagsApi';
+import { isStaff } from '../../helpers/isStaff';
 import { toast } from '../../components/ui/Toast';
 import { games } from '../../games/registry';
 import { formatCoins } from '../../games/sdk';

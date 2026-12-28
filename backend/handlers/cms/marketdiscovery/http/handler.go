@@ -98,7 +98,7 @@ func (h *Handler) AdminUpdate(w http.ResponseWriter, r *http.Request) {
 		_ = handlers.WriteFailure(w, http.StatusInternalServerError, handlers.ReasonInternalError)
 		return
 	}
-	admin, authErr := h.auth.RequireAdmin(r)
+	admin, authErr := authsvc.RequireStaff(h.auth, r)
 	if authErr != nil {
 		_ = authhttp.WriteFailure(w, authErr)
 		return
@@ -136,7 +136,7 @@ func (h *Handler) AdminUpdate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) AdminReplacePins(w http.ResponseWriter, r *http.Request) {
-	admin, ok := h.requireAdmin(w, r)
+	admin, ok := h.requireStaff(w, r)
 	if !ok {
 		return
 	}
@@ -161,12 +161,12 @@ func (h *Handler) markDiscoveryReadModelsStale(ctx context.Context, reason strin
 	_ = h.invalidator.MarkMarketDiscoverySnapshotsStale(ctx, reason)
 }
 
-func (h *Handler) requireAdmin(w http.ResponseWriter, r *http.Request) (*dusers.User, bool) {
+func (h *Handler) requireStaff(w http.ResponseWriter, r *http.Request) (*dusers.User, bool) {
 	if h.auth == nil {
 		_ = handlers.WriteFailure(w, http.StatusInternalServerError, handlers.ReasonInternalError)
 		return nil, false
 	}
-	admin, authErr := h.auth.RequireAdmin(r)
+	admin, authErr := authsvc.RequireStaff(h.auth, r)
 	if authErr != nil {
 		_ = authhttp.WriteFailure(w, authErr)
 		return nil, false

@@ -16,8 +16,8 @@ const marketGroupAnswerPolicyOptions = [
   },
   {
     value: 'admin',
-    title: 'Only admins approve answer options',
-    description: 'Answer options from other moderators stay pending for admin review, regardless of the steward toggle.',
+    title: 'Review every answer option',
+    description: 'Answer options from other moderators stay pending in the review queue, regardless of the steward toggle.',
   },
 ];
 

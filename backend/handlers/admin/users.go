@@ -65,7 +65,8 @@ func ListAdminUsersHandler(svc adminUserManager, auth authsvc.Authenticator) htt
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		if _, ok := requireAdminForUserManagement(w, r, auth); !ok {
+		// Moderators read the list to pick stewards; changing users stays admin-only.
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
 			return
 		}
 		if svc == nil {

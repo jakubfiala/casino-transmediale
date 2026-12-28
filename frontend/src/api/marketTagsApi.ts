@@ -5,7 +5,7 @@ import type { AdminMarketTag, AdminMarketTagsResponse, MarketTagsResponse } from
 export type MarketTagInput = Partial<Pick<AdminMarketTag, 'slug' | 'displayName' | 'description' | 'colorKey' | 'sortOrder' | 'isActive'>> & { confirmDeactivate?: boolean };
 
 const tagReasonMessages = {
-  AUTHORIZATION_DENIED: 'Only admins can manage market tags.',
+  AUTHORIZATION_DENIED: 'Only admins and active moderators can manage market tags.',
   INVALID_REQUEST: 'Check the tag fields and try again.',
   VALIDATION_FAILED: 'Check the tag fields and try again.',
 };
@@ -43,4 +43,11 @@ export const updateAdminMarketTag = ({ token, slug, tag }: { token?: string | nu
   authToken: token,
   fallbackMessage: 'Unable to update market tag.',
   reasonMessages: tagReasonMessages,
+});
+
+export const deleteAdminMarketTag = ({ token, slug }: { token?: string | null; slug: string }) => authenticatedApiRequest<{ slug: string }>(`/v0/admin/market-tags/${slug}`, {
+  method: 'DELETE',
+  authToken: token,
+  fallbackMessage: 'Unable to delete market tag.',
+  reasonMessages: { ...tagReasonMessages, VALIDATION_FAILED: 'This tag no longer exists. Reload the page.' },
 });

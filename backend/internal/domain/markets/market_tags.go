@@ -53,6 +53,7 @@ type MarketTagRepository interface {
 	ListMarketTags(ctx context.Context, includeInactive bool) ([]MarketTag, error)
 	CreateMarketTag(ctx context.Context, tag MarketTag) (*MarketTag, error)
 	UpdateMarketTag(ctx context.Context, slug string, update MarketTagRequest) (*MarketTag, error)
+	DeleteMarketTag(ctx context.Context, slug string) error
 	SetMarketTags(ctx context.Context, marketID int64, tagSlugs []string, assignedBy string, source string, assignedAt time.Time) ([]MarketTag, error)
 	SetMarketGroupTags(ctx context.Context, groupID int64, tagSlugs []string, assignedBy string, source string, assignedAt time.Time) ([]MarketTag, error)
 }
@@ -100,6 +101,19 @@ func (s *Service) UpdateMarketTag(ctx context.Context, slug string, req MarketTa
 	return repo.UpdateMarketTag(ctx, slug, req)
 }
 
+// DeleteMarketTag permanently removes a tag, also from every market that carries it.
+func (s *Service) DeleteMarketTag(ctx context.Context, slug string) error {
+	slug = NormalizeMarketTagSlug(slug)
+	if slug == "" {
+		return ErrInvalidInput
+	}
+	repo, err := s.marketTagRepository()
+	if err != nil {
+		return err
+	}
+	return repo.DeleteMarketTag(ctx, slug)
+}
+
 func (s *Service) UpdateMarketTags(ctx context.Context, marketID int64, tagSlugs []string, actorUsername string) (*Market, error) {
 	if marketID <= 0 || strings.TrimSpace(actorUsername) == "" {
 		return nil, ErrInvalidInput
@@ -111,12 +125,12 @@ func (s *Service) UpdateMarketTags(ctx context.Context, marketID int64, tagSlugs
 	}
 
 	switch NormalizeLifecycleStatus(market.LifecycleStatus) {
-	case MarketLifecycleProposed, MarketLifecyclePublished:
+	case MarketLifecycleProposed, MarketLifecyclePublished, MarketLifecycleClosed, MarketLifecycleResolved:
 	default:
 		return nil, ErrInvalidState
 	}
 
-	normalized, err := s.validateCreateTagSlugs(ctx, tagSlugs)
+	normalized, err := s.validateTagSlugs(ctx, tagSlugs, market.Tags)
 	if err != nil {
 		return nil, err
 	}
@@ -145,12 +159,23 @@ func (s *Service) UpdateMarketGroupTags(ctx context.Context, groupID int64, tagS
 		return nil, err
 	}
 	switch NormalizeLifecycleStatus(group.LifecycleStatus) {
-	case MarketLifecycleProposed, MarketLifecyclePublished:
+	case MarketLifecycleProposed, MarketLifecyclePublished, MarketLifecycleClosed, MarketLifecycleResolved:
 	default:
 		return nil, ErrInvalidState
 	}
 
-	normalized, err := s.validateCreateTagSlugs(ctx, tagSlugs)
+	children := make([]*Market, 0, len(group.Members))
+	var currentTags []MarketTag
+	for _, member := range OrderedMarketGroupMembers(group.Members) {
+		child, err := s.GetMarket(ctx, member.MarketID)
+		if err != nil {
+			return nil, err
+		}
+		children = append(children, child)
+		currentTags = append(currentTags, child.Tags...)
+	}
+
+	normalized, err := s.validateTagSlugs(ctx, tagSlugs, currentTags)
 	if err != nil {
 		return nil, err
 	}
@@ -163,14 +188,8 @@ func (s *Service) UpdateMarketGroupTags(ctx context.Context, groupID int64, tagS
 		return nil, err
 	}
 
-	children := make([]*Market, 0, len(group.Members))
-	for _, member := range OrderedMarketGroupMembers(group.Members) {
-		child, err := s.GetMarket(ctx, member.MarketID)
-		if err != nil {
-			return nil, err
-		}
+	for _, child := range children {
 		child.Tags = tags
-		children = append(children, child)
 	}
 	return &AdminMarketReviewRow{
 		RowKey:        "group:" + strconv.FormatInt(group.ID, 10),
@@ -213,6 +232,12 @@ func firstMarket(markets []*Market) *Market {
 }
 
 func (s *Service) validateCreateTagSlugs(ctx context.Context, tagSlugs []string) ([]string, error) {
+	return s.validateTagSlugs(ctx, tagSlugs, nil)
+}
+
+// validateTagSlugs accepts active tags, plus the market's current ones: deactivating a tag
+// only stops new assignments, so an edit may keep it.
+func (s *Service) validateTagSlugs(ctx context.Context, tagSlugs []string, current []MarketTag) ([]string, error) {
 	normalized, err := NormalizeMarketTagSlugs(tagSlugs)
 	if err != nil {
 		return nil, err
@@ -228,12 +253,15 @@ func (s *Service) validateCreateTagSlugs(ctx context.Context, tagSlugs []string)
 	if err != nil {
 		return nil, err
 	}
-	activeBySlug := make(map[string]bool, len(activeTags))
+	allowed := make(map[string]bool, len(activeTags)+len(current))
 	for _, tag := range activeTags {
-		activeBySlug[tag.Slug] = tag.IsActive
+		allowed[tag.Slug] = tag.IsActive
+	}
+	for _, tag := range current {
+		allowed[tag.Slug] = true
 	}
 	for _, slug := range normalized {
-		if !activeBySlug[slug] {
+		if !allowed[slug] {
 			return nil, ErrInvalidInput
 		}
 	}

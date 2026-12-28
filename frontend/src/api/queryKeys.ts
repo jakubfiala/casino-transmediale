@@ -32,6 +32,7 @@ export const queryKeys = {
   feeds: (): QueryKey => ['feed'],
   feed: (params: object): QueryKey => ['feed', 'pages', params],
   feedSearch: (params: object): QueryKey => ['feed', 'search', params],
+  tagBoard: (tagSlug: string): QueryKey => ['feed', 'tag-board', tagSlug],
   related: (tagSlug: string): QueryKey => ['feed', 'related', tagSlug],
 
   user: (username: Username): QueryKey => ['user', username],

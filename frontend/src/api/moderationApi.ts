@@ -16,7 +16,7 @@ interface ReviewArgs {
 }
 
 const marketReviewReasonMessages = {
-  AUTHORIZATION_DENIED: 'Only admins can review proposed markets.',
+  AUTHORIZATION_DENIED: 'Only admins and active moderators can review proposed markets.',
   INVALID_REQUEST: 'Check the market ID and request fields.',
   INVALID_STATE: 'This market is not in a state that can be reviewed.',
   MARKET_NOT_FOUND: 'No market was found for that ID.',
@@ -30,7 +30,7 @@ const reviewMarket = async ({ marketId, token, action, body }: ReviewArgs & { ma
     throw new Error('Market ID is required.');
   }
   if (!token) {
-    throw new Error('Admin authentication token is missing. Please log in again.');
+    throw new Error('Authentication token is missing. Please log in again.');
   }
 
   return authenticatedApiRequest<LifecycleMarket>(`/v0/admin/markets/${normalizedMarketId}/${action}`, {
@@ -52,7 +52,7 @@ const reviewMarketGroup = async <T = MarketGroupReview>({ groupId, token, action
     throw new Error('Market group ID is required.');
   }
   if (!token) {
-    throw new Error('Admin authentication token is missing. Please log in again.');
+    throw new Error('Authentication token is missing. Please log in again.');
   }
 
   return authenticatedApiRequest<T>(`/v0/admin/market-groups/${normalizedGroupId}/${action}`, {
