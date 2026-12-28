@@ -168,6 +168,9 @@ func findUserByUsername(ctx context.Context, users LoginUserRepository, username
 	return *user, nil
 }
 
+// sessionTTL is how long a login lasts; a week covers the whole event without logging in again.
+const sessionTTL = 7 * 24 * time.Hour
+
 // IssueToken signs a session token for a user authenticated by other means than
 // the login form, such as claiming an onboarding card.
 func IssueToken(username string, jwtKey []byte) (string, error) {
@@ -182,7 +185,7 @@ func generateJWT(username string, jwtKey []byte) (string, error) {
 	claims := &UserClaims{
 		Username: username,
 		StandardClaims: jwt.StandardClaims{
-			ExpiresAt: time.Now().UTC().Add(24 * time.Hour).Unix(),
+			ExpiresAt: time.Now().UTC().Add(sessionTTL).Unix(),
 		},
 	}
 

@@ -8,6 +8,9 @@ import {
 import { authStorage } from './authStorage';
 import type { ApiError } from './types';
 
+// Tells AuthProvider that the server refused this login token; detail is the token.
+export const TOKEN_REJECTED_EVENT = 'auth:token-rejected';
+
 type HeaderMap = Record<string, string>;
 // The error fields read from a failed response; the body may be any JSON value.
 type FailureBody = { reason?: string; details?: Record<string, unknown> } | null | undefined;
@@ -87,6 +90,9 @@ export const apiRequest = async <T = unknown>(
       error.reason = (data as FailureBody)?.reason || '';
       error.details = (data as FailureBody)?.details || null;
       error.payload = data;
+      if (token && response.status === 401 && error.reason === 'INVALID_TOKEN') {
+        window.dispatchEvent(new CustomEvent(TOKEN_REJECTED_EVENT, { detail: token }));
+      }
       throw error;
     }
 
