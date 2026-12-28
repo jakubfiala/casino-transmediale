@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Icon from '../../../ui/Icon';
 import MarketTagChips, { MARKET_TAG_COLOR_OPTIONS } from '../../../markets/MarketTagChips';
 
-export const ColorKeyPicker = ({ value, onChange }: { value: string; onChange: (colorKey: string) => void }) => {
+export const ColorKeyPicker = ({ value, onChange, label, disabled }: { value: string; onChange: (colorKey: string) => void; label?: string; disabled?: boolean }) => {
   const [open, setOpen] = useState(false);
   const selectedOption = MARKET_TAG_COLOR_OPTIONS.find((option) => option.key === value)
     || MARKET_TAG_COLOR_OPTIONS[0];
@@ -22,6 +22,8 @@ export const ColorKeyPicker = ({ value, onChange }: { value: string; onChange: (
     <div className="relative">
       <button
         type="button"
+        aria-label={label && `${label}: ${selectedOption.label}`}
+        disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}

@@ -18,7 +18,7 @@ export const TopicPinsPanel = ({ pins, saving, onAdd, onSave, onUpdate, onRemove
         <div>
           <h4 className="text-title-sm font-semibold text-fg">Topic pins</h4>
           <p className="mt-1 max-w-prose text-body-sm text-fg-secondary">
-            Topic pins build the persistent market topic nav bar. Each entry points to an active tag and appears on /markets and every /markets/topic/:slug page.
+            Pinned topics come first in the topic nav bar on /markets and every topic page, with the tag’s name and colour. Change those under Review Markets, Tags.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -42,10 +42,7 @@ export const TopicPinsPanel = ({ pins, saving, onAdd, onSave, onUpdate, onRemove
       <div className="mt-4 space-y-3">
         {pins.length === 0 && <p className="rounded-md border border-dashed border-border-strong p-4 text-body-sm text-fg-muted">No topic pins yet.</p>}
         {pins.map(({ pin, index }) => (
-          <div key={`topic-${pin.id || pin.targetPageSlug || index}`} className="grid gap-3 rounded-xl border border-border-subtle bg-surface-2 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,90px)]">
-            <Field label="Nav label">
-              <input value={pin.label || ''} onChange={(event) => onUpdate(index, { label: event.target.value })} className={textInputClass} />
-            </Field>
+          <div key={`topic-${pin.id || pin.targetPageSlug || index}`} className="grid gap-3 rounded-xl border border-border-subtle bg-surface-2 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,90px)]">
             <Field label="Target topic tag">
               <select
                 value={pin.targetPageSlug || ''}
@@ -65,7 +62,7 @@ export const TopicPinsPanel = ({ pins, saving, onAdd, onSave, onUpdate, onRemove
             <Field label="Order">
               <input type="number" value={pin.sortOrder || index + 1} onChange={(event) => onUpdate(index, { sortOrder: Number(event.target.value || 0) })} className={textInputClass} />
             </Field>
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <button type="button" onClick={() => onRemove(index)} className="btn btn-sm btn-danger">
                 Remove topic pin
               </button>

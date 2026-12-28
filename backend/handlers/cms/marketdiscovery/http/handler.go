@@ -54,7 +54,6 @@ type pinReq struct {
 	PinType        string `json:"pinType"`
 	MarketID       int64  `json:"marketId"`
 	TargetPageSlug string `json:"targetPageSlug"`
-	Label          string `json:"label"`
 	SortOrder      int    `json:"sortOrder"`
 }
 
@@ -80,7 +79,6 @@ type pinResponse struct {
 	PinType        string `json:"pinType"`
 	MarketID       int64  `json:"marketId,omitempty"`
 	TargetPageSlug string `json:"targetPageSlug,omitempty"`
-	Label          string `json:"label,omitempty"`
 	SortOrder      int    `json:"sortOrder"`
 }
 
@@ -212,7 +210,6 @@ func pinInputsFromRequest(pins []pinReq) []marketdiscovery.PinInput {
 			PinType:        pin.PinType,
 			MarketID:       pin.MarketID,
 			TargetPageSlug: pin.TargetPageSlug,
-			Label:          pin.Label,
 			SortOrder:      pin.SortOrder,
 		})
 	}
@@ -226,7 +223,6 @@ func pinResponses(pins []models.MarketDiscoveryPin) []pinResponse {
 			ID:             pin.ID,
 			PinType:        pin.PinType,
 			TargetPageSlug: pin.TargetPageSlug,
-			Label:          pin.Label,
 			SortOrder:      pin.SortOrder,
 		}
 		if pin.MarketID != nil {

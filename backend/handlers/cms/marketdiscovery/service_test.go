@@ -116,8 +116,8 @@ func TestReplacePinsPersistsMarketAndTopicPins(t *testing.T) {
 	svc := NewService(repo)
 
 	composition, err := svc.ReplacePins(PageSlugMarkets, []PinInput{
-		{PinType: PinTypeMarket, MarketID: 42, Label: "Featured market"},
-		{PinType: PinTypeDiscoveryPage, TargetPageSlug: "politics", Label: "Politics"},
+		{PinType: PinTypeMarket, MarketID: 42},
+		{PinType: PinTypeDiscoveryPage, TargetPageSlug: "politics"},
 	}, "admin")
 	if err != nil {
 		t.Fatalf("ReplacePins returned error: %v", err)

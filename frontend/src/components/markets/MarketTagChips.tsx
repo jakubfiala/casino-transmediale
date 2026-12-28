@@ -27,6 +27,9 @@ export const marketTagChipClassFor = (tag: ChipTag | null | undefined) => {
   return TOPIC_TILE_CLASS[key] || TOPIC_TILE_CLASS.slate;
 };
 
+// The chip's text colour without its background tint.
+export const marketTagTextClassFor = (tag: ChipTag | null | undefined) => marketTagChipClassFor(tag).split(' ').filter((name) => name.includes('text-')).join(' ');
+
 const MarketTagChips = ({ tags = [], className = '' }: { tags?: Array<ChipTag | null | undefined> | null; className?: string }) => {
   // The filter drops empty entries.
   const visibleTags = (tags || []).filter((tag) => tag?.slug || tag?.displayName) as ChipTag[];

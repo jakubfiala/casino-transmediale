@@ -39,7 +39,7 @@ export const MarketPinsPanel = ({ pins, saving, onAdd, onSave, onUpdate, onRemov
         {pins.length === 0 && <p className="rounded-md border border-dashed border-border-strong p-4 text-body-sm text-fg-muted">No market pins yet.</p>}
         {pins.map(({ pin, index }) => (
           <div key={`market-${pin.id || pin.marketId || index}`} className="grid gap-3 rounded-xl border border-border-subtle bg-surface-2 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,90px)]">
-            <MarketPinSearch pin={pin} tagSlug={isTopicPage ? topicSlug : ''} onSelect={(marketId) => onUpdate(index, { marketId: Number(marketId), label: '' })} />
+            <MarketPinSearch pin={pin} tagSlug={isTopicPage ? topicSlug : ''} onSelect={(marketId) => onUpdate(index, { marketId: Number(marketId) })} />
             <Field label="Order">
               <input type="number" value={pin.sortOrder || index + 1} onChange={(event) => onUpdate(index, { sortOrder: Number(event.target.value || 0) })} className={textInputClass} />
             </Field>

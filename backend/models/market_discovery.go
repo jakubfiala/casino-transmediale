@@ -35,7 +35,6 @@ type MarketDiscoveryPin struct {
 	MarketID       *int64 `gorm:"index"`
 	TargetPageID   *uint  `gorm:"index"`
 	TargetPageSlug string `gorm:"index;size:96"`
-	Label          string `gorm:"size:160"`
 	SortOrder      int    `gorm:"not null;default:0;index"`
 	CreatedBy      string `gorm:"size:64"`
 }

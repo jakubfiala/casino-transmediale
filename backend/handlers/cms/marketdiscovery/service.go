@@ -57,7 +57,6 @@ type PinInput struct {
 	PinType        string
 	MarketID       int64
 	TargetPageSlug string
-	Label          string
 	SortOrder      int
 }
 
@@ -212,10 +211,6 @@ func pinFromInput(input PinInput, index int, actorUsername string) (models.Marke
 	if pinType != PinTypeMarket && pinType != PinTypeDiscoveryPage {
 		return models.MarketDiscoveryPin{}, errors.New("invalid pin type")
 	}
-	label := strings.Join(strings.Fields(strings.TrimSpace(input.Label)), " ")
-	if len([]rune(label)) > MaxTitleLength {
-		return models.MarketDiscoveryPin{}, errors.New("pin label is too long")
-	}
 	sortOrder := input.SortOrder
 	if sortOrder == 0 {
 		sortOrder = index + 1
@@ -223,7 +218,6 @@ func pinFromInput(input PinInput, index int, actorUsername string) (models.Marke
 	pin := models.MarketDiscoveryPin{
 		ScopeType: ScopeTypePage,
 		PinType:   pinType,
-		Label:     label,
 		SortOrder: sortOrder,
 		CreatedBy: strings.TrimSpace(actorUsername),
 	}

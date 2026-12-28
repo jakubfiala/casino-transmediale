@@ -1,5 +1,5 @@
 // Pure helpers for market discovery pages (layout normalisation and chart samples).
-import type { DiscoveryLayout, DiscoveryPin } from '../../api/types';
+import type { DiscoveryLayout, DiscoveryPin, MarketTag } from '../../api/types';
 
 // The helpers below accept both camelCase and Go-capitalised payloads, and tolerate missing parts.
 interface LooseProbabilityChange {
@@ -89,6 +89,26 @@ export const attachTagsToPins = <Tag,>(pins: Array<DiscoveryPin & { tag?: Tag }>
             : pin
     ))
 );
+
+// pinned holds the pinned topic's tag, whose colour the nav uses.
+export interface TopicLink { slug: string; label: string; pinned?: boolean; tag?: MarketTag }
+
+// The nav lists the admin's pinned topics first, then the other topics in view, then the current one if it is in neither.
+export const topicLinks = (
+    pins: Array<DiscoveryPin & { tag?: MarketTag }>,
+    inView: Array<{ slug: string; label: string }>,
+    currentSlug: string,
+    tagsBySlug: Record<string, MarketTag>,
+): TopicLink[] => {
+    const links = new Map<string, TopicLink>();
+    const add = (link: TopicLink) => {
+        if (link.slug && !links.has(link.slug)) links.set(link.slug, link);
+    };
+    pins.forEach(({ targetPageSlug: slug = '', tag }) => add({ slug, label: tag?.displayName || slugTitle(slug), pinned: true, tag }));
+    inView.forEach(({ slug, label }) => add({ slug, label }));
+    add({ slug: currentSlug, label: tagsBySlug[currentSlug]?.displayName || slugTitle(currentSlug) });
+    return [...links.values()];
+};
 
 export const normalizeProbabilityChanges = (raw: unknown = []) => (
     Array.isArray(raw)

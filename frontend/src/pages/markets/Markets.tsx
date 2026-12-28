@@ -9,15 +9,16 @@ import MarketCard, { MarketCardSkeleton, isOpen } from '../../components/markets
 import { FeaturedHero, RailList, cardFromPin, useMovers } from '../../components/markets/FeaturedHero';
 import { useMarketFeed } from '../../components/markets/useMarketFeed';
 import { formatRelative } from '../../utils/format';
-import { attachTagsToPins, defaultDiscoveryLayout, normalizeDiscoveryLayout, slugTitle, sortBySortOrder } from './discovery';
+import { attachTagsToPins, defaultDiscoveryLayout, normalizeDiscoveryLayout, slugTitle, sortBySortOrder, topicLinks } from './discovery';
+import { marketTagTextClassFor } from '../../components/markets/MarketTagChips';
 import type { QueryFunctionContext } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import type { TopicLink } from './discovery';
 import type { DiscoveryLayout, MarketTag, MarketTagsResponse } from '../../api/types';
 import type { MarketCard as Card } from '../../components/markets/useMarketFeed';
 
 // The sort select's options are the SORTS keys.
 type SortKey = 'newest' | 'volume' | 'closing';
-type TopicLink = { slug: string; label: string };
 
 const STATUS_OPTIONS = [
   { value: 'active', label: 'Open' },
@@ -59,9 +60,7 @@ const useDiscoveryLayout = (topicSlug: string, tagsBySlug: Record<string, Market
   const topics = useMemo(() => {
     if (nav.isPending) return NO_TOPICS;
     const layout = normalizeDiscoveryLayout(nav.data || {}, {});
-    return layout.featuredTopicsEnabled
-      ? attachTagsToPins(layout.pins || [], tagsBySlug).filter((p) => p.pinType === 'discovery_page' && p.targetPageSlug)
-      : NO_TOPICS;
+    return attachTagsToPins(layout.pins || [], tagsBySlug).filter((p) => p.pinType === 'discovery_page' && p.targetPageSlug);
   }, [nav.isPending, nav.data, tagsBySlug]);
   const layout = useMemo(() => {
     const fallback = topicSlug
@@ -75,9 +74,9 @@ const useDiscoveryLayout = (topicSlug: string, tagsBySlug: Record<string, Market
 };
 
 const TopicTabs = ({ topics, current }: { topics: TopicLink[]; current: string }) => {
-  const tab = (active: boolean) =>
-    `relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-3 text-[0.9375rem] font-medium transition-colors duration-fast ${
-      active ? 'text-fg after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-fg' : 'text-fg-muted hover:text-fg'
+  const tab = (active: boolean, colour = active ? 'text-fg' : 'text-fg-muted hover:text-fg') =>
+    `relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-3 text-[0.9375rem] font-medium transition-colors duration-fast ${colour} ${
+      active ? 'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-current' : ''
     }`;
   return (
     <nav aria-label='Topics' className='-mx-4 mb-6 border-b border-border-subtle px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8'>
@@ -90,7 +89,7 @@ const TopicTabs = ({ topics, current }: { topics: TopicLink[]; current: string }
         </li>
         {topics.map((t) => (
           <li key={t.slug}>
-            <Link to={`/markets/topic/${t.slug}`} aria-current={current === t.slug ? 'page' : undefined} className={`${tab(current === t.slug)} max-w-[14rem]`} title={t.label}>
+            <Link to={`/markets/topic/${t.slug}`} aria-current={current === t.slug ? 'page' : undefined} className={`${tab(current === t.slug, t.pinned ? marketTagTextClassFor(t.tag) : undefined)} max-w-[14rem]`} title={t.label}>
               <span className='truncate'>{t.label}</span>
             </Link>
           </li>
@@ -133,19 +132,10 @@ function Markets() {
 
   const cards = useMemo(() => [...feed.cards].sort(SORTS[sort].fn), [feed.cards, sort]);
 
-  // Topic tabs come from the admin's pinned discovery pages; without any, from the tags in view.
-  const topics = useMemo(() => {
-    if (topicPins.length) {
-      // Topic pins are filtered to those with a target page.
-      const pinned: TopicLink[] = topicPins.map((p) => ({ slug: p.targetPageSlug!, label: p.label || p.tag?.displayName || slugTitle(p.targetPageSlug) }));
-      if (topicSlug && !pinned.some((t) => t.slug === topicSlug)) pinned.push({ slug: topicSlug, label: tagsBySlug[topicSlug]?.displayName || slugTitle(topicSlug) });
-      return pinned;
-    }
-    const seen = new Map<string, TopicLink>();
-    feed.cards.forEach((c) => c.topic.slug && !seen.has(c.topic.slug) && seen.set(c.topic.slug, { slug: c.topic.slug, label: c.topic.label }));
-    if (topicSlug && !seen.has(topicSlug)) seen.set(topicSlug, { slug: topicSlug, label: tagsBySlug[topicSlug]?.displayName || slugTitle(topicSlug) });
-    return [...seen.values()];
-  }, [topicPins, feed.cards, topicSlug, tagsBySlug]);
+  const topics = useMemo(
+    () => topicLinks(topicPins, feed.cards.map((c) => c.topic), topicSlug, tagsBySlug),
+    [topicPins, feed.cards, topicSlug, tagsBySlug],
+  );
 
   // Pin details can lag the feed's read model; the feed's copy of a pinned market is the fresher one.
   const pinnedCards = useMemo(() => {

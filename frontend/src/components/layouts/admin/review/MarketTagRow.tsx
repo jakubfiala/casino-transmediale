@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import MarketTagChips from '../../../markets/MarketTagChips';
+import { ColorKeyPicker } from './ColorKeyPicker';
 import type { FormEvent } from 'react';
 import type { AdminMarketTag } from '../../../../api/types';
 
@@ -9,10 +10,11 @@ interface MarketTagRowProps {
   onToggleActive: () => void;
   // Resolves to whether the new name was saved.
   onRename: (displayName: string) => Promise<boolean>;
+  onRecolor: (colorKey: string) => void;
   onDelete: () => void;
 }
 
-export const MarketTagRow = ({ tag, busy, onToggleActive, onRename, onDelete }: MarketTagRowProps) => {
+export const MarketTagRow = ({ tag, busy, onToggleActive, onRename, onRecolor, onDelete }: MarketTagRowProps) => {
   // null while not renaming.
   const [draftName, setDraftName] = useState<string | null>(null);
   const newName = draftName?.trim();
@@ -44,7 +46,10 @@ export const MarketTagRow = ({ tag, busy, onToggleActive, onRename, onDelete }: 
         {tag.description && <p className="mt-1 text-body-sm text-fg-secondary wrap-anywhere">{tag.description}</p>}
         {!tag.isActive && <p className="mt-2 text-caption text-warning">Inactive tags stay visible on historical markets and layouts but cannot be newly assigned.</p>}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-36">
+          <ColorKeyPicker value={tag.colorKey || 'slate'} onChange={onRecolor} label={`Colour of ${tag.displayName}`} disabled={busy} />
+        </div>
         {draftName === null && (
           <button type="button" disabled={busy} onClick={() => setDraftName(tag.displayName)} className="btn btn-sm btn-secondary">Rename</button>
         )}

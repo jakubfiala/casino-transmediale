@@ -77,14 +77,6 @@ export const LayoutSettingsPanel = ({ title, purpose, route, selectedMode, state
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {selectedMode === 'top' && (
-          <ToggleCard
-            title="Topic pins"
-            description="Create the persistent topic navigation bar. TOP Topic Pins appear on /markets and every secondary topic page."
-            checked={state.featuredTopicsEnabled}
-            onChange={(checked) => onChange({ featuredTopicsEnabled: checked })}
-          />
-        )}
         <ToggleCard
           title="Market pins"
           description={selectedMode === 'secondary' ? 'Pin active markets for this topic page only.' : 'Pin active markets as large chart cards before long fallback lists.'}

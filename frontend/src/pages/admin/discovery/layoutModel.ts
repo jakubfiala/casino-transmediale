@@ -81,7 +81,9 @@ const sortBySortOrder = <T extends { sortOrder?: number }>(items: T[] = []) => [
 
 export const normalizePage = (page: Partial<DiscoveryLayout> = {}, modeKey: ModeKey = 'top'): PageState => {
   const mode = layoutModes[modeKey];
-  const hasCuratedBlocks = !!(page.featuredTopicsEnabled || page.featuredMarketsEnabled);
+  // Topic pins always show, so having any is what turns the block on.
+  const featuredTopicsEnabled = (page.pins || []).some((pin) => pin.pinType === 'discovery_page');
+  const hasCuratedBlocks = !!(featuredTopicsEnabled || page.featuredMarketsEnabled);
   const defaultRecommendationLimit = Number(page.defaultRecommendationLimit || 20);
   const curatedRecommendationLimit = Number(page.curatedRecommendationLimit || 5);
 
@@ -93,7 +95,7 @@ export const normalizePage = (page: Partial<DiscoveryLayout> = {}, modeKey: Mode
     pageType: page.pageType || mode.pageType,
     primaryTagSlug: page.primaryTagSlug || '',
     searchScope: modeKey === 'secondary' ? 'tag' : 'all',
-    featuredTopicsEnabled: !!page.featuredTopicsEnabled,
+    featuredTopicsEnabled,
     featuredMarketsEnabled: !!page.featuredMarketsEnabled,
     defaultRecommendationLimit,
     curatedRecommendationLimit,
