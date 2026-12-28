@@ -190,7 +190,7 @@ const AccountMenu = () => {
           )}
           <ul className='py-1'>
             {isLoggedIn && !isAdmin && !changePasswordNeeded && <MenuLink item={{ to: '/profile', label: 'Profile', icon: 'user' }} onNavigate={close} />}
-            {isAdmin && <MenuLink item={{ to: '/admin', label: 'Admin dashboard', icon: 'layers' }} onNavigate={close} />}
+            {admin.length > 0 && <MenuLink item={{ to: '/admin', label: 'Admin dashboard', icon: 'layers' }} onNavigate={close} />}
             {admin.map((item) => <MenuLink key={item.to} item={item} onNavigate={close} />)}
             {isLoggedIn && !changePasswordNeeded && <MenuLink item={{ to: '/changepassword', label: 'Change password', icon: 'lock' }} onNavigate={close} />}
           </ul>

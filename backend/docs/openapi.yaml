@@ -37,8 +37,6 @@ tags:
     description: Threaded, votable comments on market pages and their moderation.
   - name: Notifications
     description: Per-user in-app notifications.
-  - name: StaffTags
-    description: Free-form market tags for moderators and admins, and the live board of a tag's markets.
   - name: Push
     description: Web Push subscriptions that deliver notifications to browsers.
   - name: Games
@@ -185,6 +183,7 @@ x-route-family-migration-matrix:
         - /v0/market-groups/{id}/comments
         - /v0/comments/counts
         - /v0/market-tags
+        - /v0/market-tags/{slug}/board
         - /v0/marketprojection/{marketId}/{amount}/{outcome}
         - /v0/marketprojection/{marketId}/{amount}/{outcome}/
       success_contract: mixed raw JSON DTO, no-content action, and selected envelope results
@@ -233,10 +232,6 @@ x-route-family-migration-matrix:
         - /v0/push/public-key
         - /v0/push/subscriptions
         - /v0/push/subscriptions/status
-        - /v0/staff-tags
-        - /v0/staff-tags/{tag}/board
-        - /v0/markets/{id}/staff-tags
-        - /v0/market-groups/{id}/staff-tags
         - /v0/profile/markets
         - /v0/changepassword
         - /v0/profilechange/displayname
@@ -612,7 +607,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -1812,6 +1807,53 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Unexpected server error while listing tags.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/market-tags/{slug}/board:
+    get:
+      tags: [Markets]
+      operationId: getMarketTagBoard
+      summary: Live board of a tag's markets
+      description: The public markets and groups carrying the tag with current chances and recent probability history. Admins and active moderators only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          description: The tag's slug.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Board returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarketTagBoardEnvelopeResponse'
+        '401':
+          description: Invalid or missing token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Not an admin or active moderator; or password change required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to load the board.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
           content:
             application/json:
               schema:
@@ -3768,7 +3810,7 @@ paths:
       tags: [Users]
       operationId: listAdminUsers
       summary: List users for admin governance
-      description: Admin-only user queue showing role and moderator approval status.
+      description: User queue showing role and moderator approval status. Readable by admins and active moderators; changing users is admin-only.
       security:
         - bearerAuth: []
       parameters:
@@ -3815,7 +3857,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -3979,7 +4021,7 @@ paths:
       operationId: listAdminReviewMarkets
       summary: List admin market review queues
       description: >
-        Admin-only queue for proposed, published, and rejected moderator markets.
+        Queue for admins and active moderators for proposed, published, and rejected moderator markets.
         Responses include creator and review metadata so admins do not need to
         manually enter market IDs.
         Grouped-market child rows are collapsed before pagination; pagination
@@ -4033,7 +4075,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4056,7 +4098,7 @@ paths:
       tags: [Markets]
       operationId: approveProposedMarket
       summary: Approve proposed market
-      description: Admin-only endpoint that publishes a proposed moderator market after explicit confirmation.
+      description: Endpoint for admins and active moderators that publishes a proposed moderator market after explicit confirmation.
       security:
         - bearerAuth: []
       parameters:
@@ -4093,7 +4135,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4128,7 +4170,7 @@ paths:
       tags: [Markets]
       operationId: rejectProposedMarket
       summary: Reject proposed market
-      description: Admin-only endpoint that rejects a proposed moderator market with a reason.
+      description: Endpoint for admins and active moderators that rejects a proposed moderator market with a reason.
       security:
         - bearerAuth: []
       parameters:
@@ -4165,7 +4207,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4200,7 +4242,7 @@ paths:
       tags: [Markets]
       operationId: reassignMarketSteward
       summary: Reassign market steward
-      description: Admin-only endpoint that assigns operational market stewardship to an active moderator without changing immutable creator attribution.
+      description: Endpoint for admins and active moderators that assigns operational market stewardship to an active moderator without changing immutable creator attribution.
       security:
         - bearerAuth: []
       parameters:
@@ -4237,7 +4279,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or target steward is not an active moderator.
+          description: Admin or active moderator role required or target steward is not an active moderator.
           content:
             application/json:
               schema:
@@ -4266,7 +4308,7 @@ paths:
       tags: [Markets]
       operationId: approveProposedMarketGroup
       summary: Approve proposed market group
-      description: Admin-only endpoint that publishes a proposed multiple-choice binary market group and all child markets together.
+      description: Endpoint for admins and active moderators that publishes a proposed multiple-choice binary market group and all child markets together.
       security:
         - bearerAuth: []
       parameters:
@@ -4303,7 +4345,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4338,7 +4380,7 @@ paths:
       tags: [Markets]
       operationId: rejectProposedMarketGroup
       summary: Reject proposed market group
-      description: Admin-only endpoint that rejects a proposed multiple-choice binary market group and all child markets together.
+      description: Endpoint for admins and active moderators that rejects a proposed multiple-choice binary market group and all child markets together.
       security:
         - bearerAuth: []
       parameters:
@@ -4375,7 +4417,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4410,7 +4452,7 @@ paths:
       tags: [Markets]
       operationId: reassignMarketGroupSteward
       summary: Reassign market group steward
-      description: Admin-only endpoint that assigns operational stewardship for a market group and all child markets to an active moderator without changing immutable creator attribution.
+      description: Endpoint for admins and active moderators that assigns operational stewardship for a market group and all child markets to an active moderator without changing immutable creator attribution.
       security:
         - bearerAuth: []
       parameters:
@@ -4447,7 +4489,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or target steward is not an active moderator.
+          description: Admin or active moderator role required or target steward is not an active moderator.
           content:
             application/json:
               schema:
@@ -4483,8 +4525,8 @@ paths:
       operationId: updateAdminMarketGroupTags
       summary: Update grouped market tag assignments
       description: >
-        Admin-only endpoint that transactionally rewrites active tag assignments
-        for every child market in a proposed or published market group.
+        Endpoint for admins and active moderators that transactionally rewrites active tag assignments
+        for every child market in a market group, unless it was rejected or cancelled.
       security:
         - bearerAuth: []
       parameters:
@@ -4521,7 +4563,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4556,7 +4598,7 @@ paths:
       tags: [Markets]
       operationId: listAdminMarketGroupAnswerAdditions
       summary: List grouped-market answer additions
-      description: Admin-only queue for pending, approved, or rejected answer additions on multiple-choice binary market groups. Search and pagination are applied server-side.
+      description: Queue for admins and active moderators for pending, approved, or rejected answer additions on multiple-choice binary market groups. Search and pagination are applied server-side.
       security:
         - bearerAuth: []
       parameters:
@@ -4614,7 +4656,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4638,7 +4680,7 @@ paths:
       operationId: reviewMarketGroupAnswerAddition
       summary: Approve or reject a grouped-market answer addition
       description: >
-        Admin-only endpoint for approving or rejecting a pending answer
+        Endpoint for admins and active moderators for approving or rejecting a pending answer
         addition. Approval creates a normal binary child market, links it to
         the parent group, charges the proposer the proposal-time add-answer
         cost, and creates a generated approved amendment on every grouped child
@@ -4679,7 +4721,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4721,8 +4763,8 @@ paths:
       operationId: updateAdminMarketTags
       summary: Update market tag assignments
       description: >
-        Admin-only endpoint that rewrites active tag assignments for proposed
-        or published markets. This adjusts market taxonomy without changing the
+        Endpoint for admins and active moderators that rewrites active tag assignments for
+        markets that were not rejected or cancelled. This adjusts market taxonomy without changing the
         tag vocabulary itself.
       security:
         - bearerAuth: []
@@ -4760,7 +4802,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4795,7 +4837,7 @@ paths:
       tags: [Markets]
       operationId: listAdminMarketDescriptionAmendments
       summary: List market description amendments
-      description: Admin-only queue for pending, approved, or rejected append-only market description amendments. Grouped-market child amendments are collapsed before pagination.
+      description: Queue for admins and active moderators for pending, approved, or rejected append-only market description amendments. Grouped-market child amendments are collapsed before pagination.
       security:
         - bearerAuth: []
       parameters:
@@ -4853,7 +4895,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4876,7 +4918,7 @@ paths:
       tags: [Markets]
       operationId: getMarketGovernanceSettings
       summary: Get market governance settings
-      description: Admin-only endpoint for reading market governance settings, including description amendment auto-approval.
+      description: Endpoint for admins and active moderators for reading market governance settings, including description amendment auto-approval.
       security:
         - bearerAuth: []
       responses:
@@ -4893,7 +4935,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4914,7 +4956,7 @@ paths:
       tags: [Markets]
       operationId: updateMarketGovernanceSettings
       summary: Update market governance settings
-      description: Admin-only endpoint for saving market governance settings such as description amendment auto-approval.
+      description: Endpoint for admins and active moderators for saving market governance settings such as description amendment auto-approval.
       security:
         - bearerAuth: []
       requestBody:
@@ -4943,7 +4985,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -4973,7 +5015,7 @@ paths:
       operationId: reviewGroupedMarketDescriptionAmendments
       summary: Approve or reject a grouped market description amendment
       description: >
-        Admin-only endpoint for reviewing all child amendments belonging to one
+        Endpoint for admins and active moderators for reviewing all child amendments belonging to one
         grouped-market description amendment as one backend operation. The update
         is all-or-nothing: if any child amendment is missing or no longer pending,
         no child amendment is reviewed.
@@ -5005,7 +5047,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -5040,7 +5082,7 @@ paths:
       tags: [Markets]
       operationId: reviewMarketDescriptionAmendment
       summary: Approve or reject a market description amendment
-      description: Admin-only endpoint for approving or rejecting a pending market description amendment with a required decision reason.
+      description: Endpoint for admins and active moderators for approving or rejecting a pending market description amendment with a required decision reason.
       security:
         - bearerAuth: []
       parameters:
@@ -5077,7 +5119,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -5112,7 +5154,7 @@ paths:
       tags: [Markets]
       operationId: listAdminMarketTags
       summary: List admin market tags
-      description: Admin-only endpoint for listing active and inactive market taxonomy tags.
+      description: Endpoint for admins and active moderators for listing active and inactive market taxonomy tags.
       security:
         - bearerAuth: []
       parameters:
@@ -5136,7 +5178,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -5157,7 +5199,7 @@ paths:
       tags: [Markets]
       operationId: createAdminMarketTag
       summary: Create market tag
-      description: Admin-only endpoint for creating a market taxonomy tag.
+      description: Endpoint for admins and active moderators for creating a market taxonomy tag.
       security:
         - bearerAuth: []
       requestBody:
@@ -5186,7 +5228,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -5210,7 +5252,7 @@ paths:
       operationId: updateAdminMarketTag
       summary: Update or archive market tag
       description: >
-        Admin-only endpoint for updating tag metadata or archiving/reactivating
+        Endpoint for admins and active moderators for updating tag metadata or archiving/reactivating
         a tag. Deactivation requires `confirmDeactivate: true`.
       security:
         - bearerAuth: []
@@ -5247,7 +5289,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required.
+          description: Admin or active moderator role required.
           content:
             application/json:
               schema:
@@ -5260,6 +5302,70 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Unexpected tag update failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+    delete:
+      tags: [Markets]
+      operationId: deleteAdminMarketTag
+      summary: Permanently delete market tag
+      description: >
+        Endpoint for admins and active moderators. Removes the tag from every market and deletes its topic pins
+        and topic page layout. Cannot be undone; the slug becomes available again.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+            pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+      responses:
+        '200':
+          description: Market tag deleted.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    enum: [true]
+                  result:
+                    type: object
+                    properties:
+                      slug: {type: string}
+                    required: [slug]
+                required: [ok, result]
+        '400':
+          description: No tag has this slug.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Authentication failed or token invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Admin or active moderator role required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Unexpected tag deletion failure.
           content:
             application/json:
               schema:
@@ -6432,333 +6538,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
 
-  /v0/staff-tags:
-    get:
-      tags: [StaffTags]
-      operationId: listStaffTags
-      summary: List staff tags in use
-      description: Every tag with the number of markets and groups carrying it. Admins and active moderators only.
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Tags returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StaffTagCountsEnvelopeResponse'
-        '401':
-          description: Invalid or missing token.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '403':
-          description: Not an admin or active moderator; or password change required.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '500':
-          description: Failed to load tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '429':
-          description: Rate limit exceeded by shared security middleware.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-
-  /v0/staff-tags/{tag}/board:
-    get:
-      tags: [StaffTags]
-      operationId: getStaffTagBoard
-      summary: Live board of a tag's markets
-      description: The markets and groups carrying the tag with current chances and recent probability history. Admins and active moderators only.
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: tag
-          required: true
-          description: The tag.
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Board returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StaffTagBoardEnvelopeResponse'
-        '401':
-          description: Invalid or missing token.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '403':
-          description: Not an admin or active moderator; or password change required.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '500':
-          description: Failed to load the board.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '429':
-          description: Rate limit exceeded by shared security middleware.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-
-  /v0/markets/{id}/staff-tags:
-    get:
-      tags: [StaffTags]
-      operationId: getMarketStaffTags
-      summary: List a market's staff tags
-      description: Admins and active moderators only.
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          description: Numeric identifier of the market.
-          schema:
-            type: integer
-            format: int64
-            minimum: 1
-      responses:
-        '200':
-          description: Tags returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
-        '400':
-          description: Invalid identifier.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '401':
-          description: Invalid or missing token.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '403':
-          description: Not an admin or active moderator; or password change required.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '500':
-          description: Failed to load tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '429':
-          description: Rate limit exceeded by shared security middleware.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-    put:
-      tags: [StaffTags]
-      operationId: setMarketStaffTags
-      summary: Replace a market's staff tags
-      description: Admins and active moderators only. Tags are lowercased and de-duplicated; at most 20 of up to 40 characters.
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          description: Numeric identifier of the market.
-          schema:
-            type: integer
-            format: int64
-            minimum: 1
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/StaffTagsBody'
-      responses:
-        '200':
-          description: Tags saved; returns the stored tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
-        '400':
-          description: Invalid identifier or tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '401':
-          description: Invalid or missing token.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '403':
-          description: Not an admin or active moderator; or password change required.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '404':
-          description: Not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '500':
-          description: Failed to save tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '429':
-          description: Rate limit exceeded by shared security middleware.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-
-  /v0/market-groups/{id}/staff-tags:
-    get:
-      tags: [StaffTags]
-      operationId: getMarketGroupStaffTags
-      summary: List a market group's staff tags
-      description: Admins and active moderators only.
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          description: Numeric identifier of the market group.
-          schema:
-            type: integer
-            format: int64
-            minimum: 1
-      responses:
-        '200':
-          description: Tags returned.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
-        '400':
-          description: Invalid identifier.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '401':
-          description: Invalid or missing token.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '403':
-          description: Not an admin or active moderator; or password change required.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '500':
-          description: Failed to load tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '429':
-          description: Rate limit exceeded by shared security middleware.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-    put:
-      tags: [StaffTags]
-      operationId: setMarketGroupStaffTags
-      summary: Replace a market group's staff tags
-      description: Admins and active moderators only. Tags are lowercased and de-duplicated; at most 20 of up to 40 characters.
-      security:
-        - bearerAuth: []
-      parameters:
-        - in: path
-          name: id
-          required: true
-          description: Numeric identifier of the market group.
-          schema:
-            type: integer
-            format: int64
-            minimum: 1
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/StaffTagsBody'
-      responses:
-        '200':
-          description: Tags saved; returns the stored tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StaffTagsEnvelopeResponse'
-        '400':
-          description: Invalid identifier or tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '401':
-          description: Invalid or missing token.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '403':
-          description: Not an admin or active moderator; or password change required.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '404':
-          description: Not found.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '500':
-          description: Failed to save tags.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-        '429':
-          description: Rate limit exceeded by shared security middleware.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReasonResponse'
-
   /v0/games/settings:
     get:
       tags: [Games]
@@ -7230,7 +7009,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -7291,7 +7070,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -7369,7 +7148,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -7434,7 +7213,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -7513,7 +7292,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -7567,7 +7346,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -7679,7 +7458,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -7734,7 +7513,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReasonResponse'
         '403':
-          description: Admin privileges required or password change is still required.
+          description: Admin or active moderator role required or password change is still required.
           content:
             application/json:
               schema:
@@ -8217,41 +7996,7 @@ components:
           required: [count]
       required: [ok, result]
 
-    StaffTagsBody:
-      type: object
-      properties:
-        tags:
-          type: array
-          items: {type: string, maxLength: 40}
-      required: [tags]
-
-    StaffTagsEnvelopeResponse:
-      type: object
-      properties:
-        ok:
-          type: boolean
-          enum: [true]
-        result:
-          $ref: '#/components/schemas/StaffTagsBody'
-      required: [ok, result]
-
-    StaffTagCountsEnvelopeResponse:
-      type: object
-      properties:
-        ok:
-          type: boolean
-          enum: [true]
-        result:
-          type: array
-          items:
-            type: object
-            properties:
-              tag: {type: string}
-              count: {type: integer, format: int64}
-            required: [tag, count]
-      required: [ok, result]
-
-    StaffTagBoardEnvelopeResponse:
+    MarketTagBoardEnvelopeResponse:
       type: object
       properties:
         ok:

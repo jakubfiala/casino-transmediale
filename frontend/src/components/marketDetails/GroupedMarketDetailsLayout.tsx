@@ -44,7 +44,7 @@ import { GroupedResolutionAlert } from './grouped/GroupedResolutionAlert';
 import { GroupedTradePanel } from './grouped/GroupedTradePanel';
 import { GroupedAboutPanel } from './grouped/GroupedAboutPanel';
 import MarketEditHistory, { DeleteMarketButton, EditMarketButton } from './MarketEdits';
-import { isStaff, targetTagsQuery } from '../../api/staffTagsApi';
+import { isStaff } from '../../helpers/isStaff';
 import { GroupedChancePanel } from './grouped/GroupedChancePanel';
 import { GroupedStewardPanel } from './grouped/GroupedStewardPanel';
 import { useGroupAnswerStats } from './grouped/useGroupAnswerStats';
@@ -145,7 +145,6 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
   // Mirrors the server's rules; the server checks again.
   const canEditText = Boolean(isLoggedIn && token && username && username === creatorUsername && isActiveModerator && lifecycle !== 'resolved');
   const canTag = Boolean(isLoggedIn && token && isStaff(usertype, moderatorStatus));
-  const staffTags = useQuery(targetTagsQuery('group', groupId, token, canTag)).data;
   const isFutureClose = closeDate && new Date(closeDate) > new Date();
   const canProposeDescriptionAmendment =
     isLoggedIn && token && isSteward && sortedAnswers.length > 0 && isFutureClose && !['rejected', 'resolved', 'cancelled'].includes(lifecycle);
@@ -246,11 +245,10 @@ export default function GroupedMarketDetailsLayout({ marketGroup, fallbackMarket
             creatorEmoji={emojiFor(groupCreator)}
             creatorDisplayName={groupCreator.displayname}
             steward={groupStewardUsername}
-            staffTags={staffTags}
             actions={
               (canEditText || canTag) && (
                 <>
-                  <EditMarketButton type='group' id={groupId} title={group.questionTitle || ''} description={group.description || ''} token={token} canEditText={canEditText} canTag={canTag} />
+                  <EditMarketButton type='group' id={groupId} title={group.questionTitle || ''} description={group.description || ''} tags={tags} token={token} canEditText={canEditText} canTag={canTag} />
                   {canTag && <DeleteMarketButton type='group' id={groupId} token={token} />}
                 </>
               )

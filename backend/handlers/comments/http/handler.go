@@ -202,7 +202,7 @@ func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) AdminList(w http.ResponseWriter, r *http.Request) {
-	if _, authErr := h.auth.RequireAdmin(r); authErr != nil {
+	if _, authErr := authsvc.RequireStaff(h.auth, r); authErr != nil {
 		_ = authhttp.WriteFailure(w, authErr)
 		return
 	}
@@ -215,7 +215,7 @@ func (h *Handler) AdminList(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) AdminModerate(w http.ResponseWriter, r *http.Request) {
-	admin, authErr := h.auth.RequireAdmin(r)
+	admin, authErr := authsvc.RequireStaff(h.auth, r)
 	if authErr != nil {
 		_ = authhttp.WriteFailure(w, authErr)
 		return

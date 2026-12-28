@@ -16,8 +16,8 @@ interface ToggleCardProps {
 }
 
 const adminMutationReasonMessages = {
-  PASSWORD_CHANGE_REQUIRED: 'Your admin password must be changed before updating reporting visibility settings.',
-  AUTHORIZATION_DENIED: 'Only admin users can update reporting visibility settings.',
+  PASSWORD_CHANGE_REQUIRED: 'Your password must be changed before updating reporting visibility settings.',
+  AUTHORIZATION_DENIED: 'Only admins and active moderators can update reporting visibility settings.',
   INVALID_TOKEN: 'Your session expired. Please log in again.',
 };
 

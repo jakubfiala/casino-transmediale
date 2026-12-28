@@ -118,7 +118,7 @@ func (h *Handler) Nickname(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) AdminGenerate(w http.ResponseWriter, r *http.Request) {
-	if _, authErr := h.auth.RequireAdmin(r); authErr != nil {
+	if _, authErr := authsvc.RequireStaff(h.auth, r); authErr != nil {
 		_ = authhttp.WriteFailure(w, authErr)
 		return
 	}

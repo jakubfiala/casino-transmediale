@@ -21,7 +21,7 @@ const amendmentReasonMessages = {
 
 const adminAmendmentReasonMessages = {
   ...amendmentReasonMessages,
-  AUTHORIZATION_DENIED: 'Only admins can review description amendments.',
+  AUTHORIZATION_DENIED: 'Only admins and active moderators can review description amendments.',
 };
 
 export const proposeMarketDescriptionAmendment = ({

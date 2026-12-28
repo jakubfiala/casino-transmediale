@@ -237,6 +237,14 @@ func TestGormRepositorySetMarketGroupTagsRewritesEveryChild(t *testing.T) {
 		}
 	}
 
+	// A tag deactivated since it was assigned may stay.
+	if err := db.Model(&oldTag).Update("is_active", false).Error; err != nil {
+		t.Fatalf("deactivate old tag: %v", err)
+	}
+	if kept, err := repo.SetMarketGroupTags(ctx, 93, []string{"old", "new"}, "admin", dmarkets.MarketTagAssignmentSourceAdmin, now); err != nil || len(kept) != 2 {
+		t.Fatalf("keeping an inactive tag: %+v %v", kept, err)
+	}
+
 	tags, err := repo.SetMarketGroupTags(ctx, 93, []string{"new"}, "admin", dmarkets.MarketTagAssignmentSourceAdmin, now)
 	if err != nil {
 		t.Fatalf("SetMarketGroupTags returned error: %v", err)

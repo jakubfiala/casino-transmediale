@@ -33,6 +33,8 @@ func (m marketTagServiceMock) UpdateMarketTag(ctx context.Context, slug string, 
 	return m.updateFn(ctx, slug, req)
 }
 
+func (m marketTagServiceMock) DeleteMarketTag(context.Context, string) error { return nil }
+
 func TestListAdminMarketTagsHandlerReturnsTags(t *testing.T) {
 	svc := marketTagServiceMock{
 		listFn: func(_ context.Context, includeInactive bool) ([]dmarkets.MarketTag, error) {

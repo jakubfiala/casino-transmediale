@@ -13,8 +13,7 @@ import MarketAbout from './MarketAbout';
 import { MarketTradeBar, TradeSheet } from './MarketTradeBar';
 import CommentsSection from '../comments/CommentsSection';
 import MarketEditHistory, { DeleteMarketButton, EditMarketButton } from './MarketEdits';
-import { isStaff, targetTagsQuery } from '../../api/staffTagsApi';
-import { useQuery } from '@tanstack/react-query';
+import { isStaff } from '../../helpers/isStaff';
 import { ClosedTicket, DetailHeader, PANEL, RelatedMarkets, TicketCard, useRelated, useTradeIntent } from './DetailKit';
 import { CoinAmount, statusFor } from '../ui/Market';
 import { PointChange, changeOver, historyFromDetails, pct } from '../markets/MarketKit';
@@ -125,7 +124,6 @@ function MarketDetailsTable({
   // Mirrors the server's rule; the server checks again.
   const canEditText = Boolean(isLoggedIn && token && username && username === creatorUsername && usertype === 'MODERATOR' && moderatorStatus === 'active' && !safeMarket.isResolved);
   const canTag = Boolean(isLoggedIn && token && isStaff(usertype, moderatorStatus));
-  const staffTags = useQuery(targetTagsQuery('market', marketId, token, canTag)).data;
   const canAmend = (
     isLoggedIn &&
     token &&
@@ -153,11 +151,10 @@ function MarketDetailsTable({
             creatorEmoji={creatorEmoji(safeCreator)}
             creatorDisplayName={safeCreator.displayName}
             steward={stewardUsername}
-            staffTags={staffTags}
             actions={
               (canEditText || canTag) && (
                 <>
-                  <EditMarketButton type='market' id={marketId} title={safeMarket.questionTitle ?? ''} description={safeMarket.description ?? ''} token={token} canEditText={canEditText} canTag={canTag} />
+                  <EditMarketButton type='market' id={marketId} title={safeMarket.questionTitle ?? ''} description={safeMarket.description ?? ''} tags={safeMarket.tags || []} token={token} canEditText={canEditText} canTag={canTag} />
                   {canTag && <DeleteMarketButton type='market' id={marketId} token={token} />}
                 </>
               )

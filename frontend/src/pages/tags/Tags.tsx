@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { boardQuery, staffTagsQuery } from '../../api/staffTagsApi';
-import type { BoardAnswer, BoardItem } from '../../api/staffTagsApi';
+import { marketTagsQuery } from '../../api/setupQueries';
+import { tagBoardQuery } from '../../api/tagBoardApi';
+import type { BoardAnswer, BoardItem } from '../../api/tagBoardApi';
 import { useAuth } from '../../helpers/AuthContent';
 import { ChanceGauge, Sparkline, pct } from '../../components/markets/MarketKit';
 import { MarketCardSkeleton } from '../../components/markets/MarketCard';
@@ -87,8 +88,8 @@ function Tags() {
   const [params, setParams] = useSearchParams();
   const tag = params.get('tag') || '';
   const [full, setFull] = useState(false);
-  const tags = useQuery(staffTagsQuery(token));
-  const board = useQuery(boardQuery(tag, token, full));
+  const tags = useQuery(marketTagsQuery());
+  const board = useQuery(tagBoardQuery(tag, token, full));
 
   // Leaving the browser's fullscreen (Esc) leaves the fullscreen view too.
   useEffect(() => {
@@ -115,6 +116,8 @@ function Tags() {
 
   if (tags.isPending) return <LoadingSpinner label='Loading tags' />;
 
+  const allTags = tags.data?.tags || [];
+  const tagName = allTags.find((t) => t.slug === tag)?.displayName || tag;
   const items = board.data || [];
   const list = board.isPending ? (
     <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>{[0, 1, 2].map((i) => <MarketCardSkeleton key={i} />)}</div>
@@ -130,7 +133,7 @@ function Tags() {
 
   if (full) {
     return (
-      <div role='dialog' aria-modal='true' aria-label={`Markets tagged ${tag}`} className='fixed inset-0 z-dialog overflow-auto bg-canvas p-4 sm:p-8'>
+      <div role='dialog' aria-modal='true' aria-label={`Markets tagged ${tagName}`} className='fixed inset-0 z-dialog overflow-auto bg-canvas p-4 sm:p-8'>
         <div className='mb-6 flex items-center justify-end gap-4'>
           <LiveBadge updatedAt={board.dataUpdatedAt} />
           <button type='button' onClick={exit} className='inline-flex h-10 w-10 items-center justify-center rounded-full text-fg-secondary hover:bg-surface-2 hover:text-fg' autoFocus>
@@ -147,20 +150,20 @@ function Tags() {
     <div className='space-y-6'>
       <header className='space-y-1'>
         <h1 className='page-title'>Tags</h1>
-        <p className='text-body-sm text-fg-muted'>Markets gathered by staff tags. Only admins and moderators can see this page.</p>
+        <p className='text-body-sm text-fg-muted'>All markets with a given tag, live. Only admins and moderators can see this page.</p>
       </header>
 
       {tags.isError ? (
         <InlineAlert>{tags.error.message}</InlineAlert>
-      ) : !tags.data?.length ? (
-        <p className='text-body-sm text-fg-muted'>No tags yet. Add them when creating a market, or from a market’s edit button.</p>
+      ) : !allTags.length ? (
+        <p className='text-body-sm text-fg-muted'>No tags yet. <Link to='/admin/markets/tags' className='link'>Create one</Link>, then add it to markets.</p>
       ) : (
         <div className='flex flex-wrap items-end gap-3'>
           <div className='w-full max-w-xs'>
             <label htmlFor='tag-select' className='field-label'>Tag</label>
             <select id='tag-select' className='input' value={tag} onChange={(e) => setParams(e.target.value ? { tag: e.target.value } : {}, { replace: true })}>
               <option value=''>Choose a tag…</option>
-              {tags.data.map((t) => <option key={t.tag} value={t.tag}>{t.tag} ({t.count})</option>)}
+              {allTags.map((t) => <option key={t.slug} value={t.slug}>{t.displayName}</option>)}
             </select>
           </div>
           {tag && (

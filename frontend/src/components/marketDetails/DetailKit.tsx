@@ -35,8 +35,6 @@ interface DetailHeaderProps {
   steward?: string | null;
   // Extra buttons beside Share, e.g. the creator's edit button.
   actions?: ReactNode;
-  // Staff tags, passed only to admins and moderators.
-  staffTags?: string[];
 }
 
 export const PANEL = 'rounded-3xl border border-border-subtle bg-surface-1';
@@ -74,7 +72,7 @@ const ShareButton = ({ title }: { title: string }) => {
   );
 };
 
-export const DetailHeader = ({ topic, title, status, tags = [], volume, traders, closes, isOpen, isResolved, creator, creatorEmoji, creatorDisplayName, steward, actions, staffTags = [] }: DetailHeaderProps) => (
+export const DetailHeader = ({ topic, title, status, tags = [], volume, traders, closes, isOpen, isResolved, creator, creatorEmoji, creatorDisplayName, steward, actions }: DetailHeaderProps) => (
   <header>
     <nav aria-label='Breadcrumb' className='mb-4'>
       <ol className='flex items-center gap-1.5 text-body-sm text-fg-muted'>
@@ -102,18 +100,6 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
           </div>
         )}
         <h1 className='text-[1.5rem] font-bold leading-tight tracking-[-0.02em] text-fg wrap-anywhere sm:text-[1.875rem]'>{title}</h1>
-        {staffTags.length > 0 && (
-          <ul aria-label='Staff tags' className='mt-2 flex flex-wrap gap-1.5'>
-            {staffTags.map((t) => (
-              <li key={t}>
-                <Link to={`/tags?tag=${encodeURIComponent(t)}`} className='inline-flex h-6 items-center gap-1 rounded-full border border-border-subtle px-2 text-caption font-medium text-fg-secondary hover:border-border-strong hover:text-fg'>
-                  <Icon name='tag' size={12} />
-                  {t}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
         <p className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-fg-muted'>
           <span className='inline-flex items-center gap-1.5'><Icon name='coin' size={15} /> <span className='tabular'>{formatNumber(Math.round(volume || 0), { compact: true })}</span> vol</span>
           <span className='inline-flex items-center gap-1.5'><Icon name='users' size={15} /> <span className='tabular'>{formatNumber(traders || 0)}</span> {traders === 1 ? 'trader' : 'traders'}</span>

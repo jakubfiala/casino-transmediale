@@ -3,20 +3,22 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../../../api/queryKeys';
 import { useAuth } from '../../../../helpers/AuthContent';
 import LoadingSpinner from '../../../loaders/LoadingSpinner';
-import { createAdminMarketTag, listAdminMarketTags, updateAdminMarketTag } from '../../../../api/marketTagsApi';
+import { createAdminMarketTag, deleteAdminMarketTag, listAdminMarketTags, updateAdminMarketTag } from '../../../../api/marketTagsApi';
 import { emptyTagForm, MarketTagForm } from './MarketTagForm';
 import { MarketTagRow } from './MarketTagRow';
 import { ReviewNotices } from './ReviewControls';
 import type { FormEvent } from 'react';
+import type { MarketTagInput } from '../../../../api/marketTagsApi';
 import type { AdminMarketTag, AdminMarketTagsResponse } from '../../../../api/types';
 import type { MarketTagFormState } from './MarketTagForm';
 
 export const MarketTaxonomyAdmin = () => {
   const { token } = useAuth();
   const queryClient = useQueryClient();
-  // Public pages cache the tag list; editors list active tags. This page's own list is patched in place.
+  // Public pages cache the tag list, and markets and topic layouts carry tags; editors list active tags.
+  // This page's own list is patched in place.
   const afterTagChange = () => {
-    queryClient.invalidateQueries({ queryKey: queryKeys.marketTags() });
+    [queryKeys.marketTags(), queryKeys.feeds(), ['market'], ['group'], ['content', 'discovery'], ['admin', 'review']].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
     queryClient.invalidateQueries({ queryKey: queryKeys.admin('market-tags', 'active') });
   };
   const tagsKey = queryKeys.admin('market-tags', 'all');
@@ -57,40 +59,63 @@ export const MarketTaxonomyAdmin = () => {
     }
   };
 
+  // Runs one change to a tag, reporting its message or error.
+  const changeTag = async (tag: AdminMarketTag, fallback: string, change: () => Promise<string>) => {
+    setBusySlug(tag.slug);
+    setError('');
+    setSuccessMessage('');
+    try {
+      const message = await change();
+      afterTagChange();
+      setSuccessMessage(message);
+      return true;
+    } catch (err) {
+      setError((err as Error).message || fallback);
+      return false;
+    } finally {
+      setBusySlug('');
+    }
+  };
+
+  // The server overwrites description, colour and order, so send the current ones along.
+  const saveTag = async (tag: AdminMarketTag, changes: MarketTagInput) => {
+    const updated = await updateAdminMarketTag({
+      token,
+      slug: tag.slug,
+      tag: { displayName: tag.displayName, description: tag.description || '', colorKey: tag.colorKey || 'slate', sortOrder: tag.sortOrder || 0, ...changes },
+    });
+    setTags((current) => current.map((item) => (item.slug === updated.slug ? updated : item)));
+    return updated;
+  };
+
   const setTagActive = async (tag: AdminMarketTag, isActive: boolean) => {
     if (!isActive) {
       const confirmed = window.confirm(
-        `Deactivate "${tag.displayName}"?\n\nIt will stay visible on markets and existing layouts, but moderators/admins cannot newly assign it until reactivated.`,
+        `Deactivate "${tag.displayName}"?\n\nIt will stay visible on markets and existing layouts, but it can’t be newly assigned until reactivated.`,
       );
       if (!confirmed) {
         return;
       }
     }
 
-    setBusySlug(tag.slug);
-    setError('');
-    setSuccessMessage('');
-    try {
-      const updated = await updateAdminMarketTag({
-        token,
-        slug: tag.slug,
-        tag: {
-          displayName: tag.displayName,
-          description: tag.description || '',
-          colorKey: tag.colorKey || 'slate',
-          sortOrder: tag.sortOrder || 0,
-          isActive,
-          confirmDeactivate: !isActive,
-        },
-      });
-      setTags((current) => current.map((item) => (item.slug === updated.slug ? updated : item)));
-      afterTagChange();
-      setSuccessMessage(`${updated.displayName} is now ${updated.isActive ? 'active' : 'inactive'}.`);
-    } catch (err) {
-      setError((err as Error).message || 'Unable to update market tag.');
-    } finally {
-      setBusySlug('');
-    }
+    await changeTag(tag, 'Unable to update market tag.', async () => {
+      const updated = await saveTag(tag, { isActive, confirmDeactivate: !isActive });
+      return `${updated.displayName} is now ${updated.isActive ? 'active' : 'inactive'}.`;
+    });
+  };
+
+  const renameTag = (tag: AdminMarketTag, displayName: string) => changeTag(tag, 'Unable to rename market tag.', async () => {
+    const updated = await saveTag(tag, { displayName });
+    return `Renamed ${tag.displayName} to ${updated.displayName}.`;
+  });
+
+  const deleteTag = async (tag: AdminMarketTag) => {
+    if (!window.confirm(`Delete "${tag.displayName}" permanently?\n\nIt will be removed from every market that has it, and its topic pins and topic page settings are deleted too. This can’t be undone.`)) return;
+    await changeTag(tag, 'Unable to delete market tag.', async () => {
+      await deleteAdminMarketTag({ token, slug: tag.slug });
+      setTags((current) => current.filter((item) => item.slug !== tag.slug));
+      return `Deleted tag ${tag.displayName}.`;
+    });
   };
 
   if (loading) {
@@ -102,7 +127,7 @@ export const MarketTaxonomyAdmin = () => {
       <div className="panel panel-pad">
         <h3 className="text-title-sm font-semibold text-fg">Market tags</h3>
         <p className="mt-1 text-body-sm text-fg-secondary">
-          Admins define the tag vocabulary. Moderators can attach active tags during market creation; admins can review those tags before publication.
+          Admins and moderators define the tag vocabulary, and can add active tags to a market when creating it or from its page.
         </p>
         <p className="mt-2 text-caption text-warning">
           Deactivating a tag does not remove it from existing markets or topic pins. It only prevents new assignments until the tag is reactivated.
@@ -120,6 +145,8 @@ export const MarketTaxonomyAdmin = () => {
             tag={tag}
             busy={busySlug === tag.slug}
             onToggleActive={() => setTagActive(tag, !tag.isActive)}
+            onRename={(displayName) => renameTag(tag, displayName)}
+            onDelete={() => deleteTag(tag)}
           />
         ))}
         {!tags.length && (

@@ -11,8 +11,8 @@ const descriptionGuidance = 'Aim for 110-160 characters. The backend allows up t
 const imageGuidance = 'Upload a PNG, JPEG, or WebP up to 5 MB. Recommended dimensions are 1200x630px.';
 const hostedImageGuidance = 'For high-traffic deployments, use a hosted image URL/CDN so social crawlers do not add avoidable load to this server.';
 const adminMutationReasonMessages = {
-  PASSWORD_CHANGE_REQUIRED: 'Your admin password must be changed before updating CMS social share settings.',
-  AUTHORIZATION_DENIED: 'Only admin users can update CMS social share settings.',
+  PASSWORD_CHANGE_REQUIRED: 'Your password must be changed before updating CMS social share settings.',
+  AUTHORIZATION_DENIED: 'Only admins and active moderators can update CMS social share settings.',
   INVALID_TOKEN: 'Your session expired. Please log in again.',
 };
 

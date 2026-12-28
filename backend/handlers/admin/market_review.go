@@ -156,7 +156,7 @@ func ApproveMarketHandler(svc marketReviewer, auth authsvc.Authenticator) http.H
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -189,7 +189,7 @@ func ApproveMarketGroupHandler(svc marketGroupReviewer, auth authsvc.Authenticat
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -222,7 +222,7 @@ func ListReviewMarketsHandler(svc marketReviewLister, auth authsvc.Authenticator
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		if _, ok := requireAdminForMarketReview(w, r, auth); !ok {
+		if _, ok := requireStaffForMarketReview(w, r, auth); !ok {
 			return
 		}
 		if svc == nil {
@@ -258,7 +258,7 @@ func RejectMarketHandler(svc marketReviewer, auth authsvc.Authenticator) http.Ha
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -291,7 +291,7 @@ func RejectMarketGroupHandler(svc marketGroupReviewer, auth authsvc.Authenticato
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -324,7 +324,7 @@ func ReassignMarketStewardHandler(svc marketStewardReassigner, auth authsvc.Auth
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -357,7 +357,7 @@ func ReassignMarketGroupStewardHandler(svc marketGroupStewardReassigner, auth au
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -390,7 +390,7 @@ func UpdateMarketTagsHandler(svc marketTagAdjuster, auth authsvc.Authenticator) 
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -423,7 +423,7 @@ func UpdateMarketGroupTagsHandler(svc marketGroupTagAdjuster, auth authsvc.Authe
 			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
 			return
 		}
-		admin, ok := requireAdminForMarketReview(w, r, auth)
+		admin, ok := requireStaffForMarketReview(w, r, auth)
 		if !ok {
 			return
 		}
@@ -450,12 +450,12 @@ func UpdateMarketGroupTagsHandler(svc marketGroupTagAdjuster, auth authsvc.Authe
 	}
 }
 
-func requireAdminForMarketReview(w http.ResponseWriter, r *http.Request, auth authsvc.Authenticator) (*dusers.User, bool) {
+func requireStaffForMarketReview(w http.ResponseWriter, r *http.Request, auth authsvc.Authenticator) (*dusers.User, bool) {
 	if auth == nil {
 		_ = handlers.WriteFailure(w, http.StatusInternalServerError, handlers.ReasonInternalError)
 		return nil, false
 	}
-	admin, authErr := auth.RequireAdmin(r)
+	admin, authErr := authsvc.RequireStaff(auth, r)
 	if authErr != nil {
 		_ = authhttp.WriteFailure(w, authErr)
 		return nil, false
