@@ -15,6 +15,7 @@ import type { QueryFunctionContext } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { HomeContent } from '../../api/types';
 import type { Topic } from '../../components/markets/topics';
+import Ad from '../../components/ad/Ad';
 
 export const homeContentQuery = {
   queryKey: queryKeys.homeContent(),
@@ -116,6 +117,22 @@ function Home() {
           </ul>
         </section>
       )}
+
+      <Ad snippet={`
+        <script>
+          atOptions = {
+            'key' : '3a30671dc57a4e44653cc1646e819ac3',
+            'format' : 'iframe',
+            'height' : 90,
+            'width' : 728,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/3a30671dc57a4e44653cc1646e819ac3"></script>
+          `}
+        width={728}
+        height={90}
+      />
     </div>
   );
 }
