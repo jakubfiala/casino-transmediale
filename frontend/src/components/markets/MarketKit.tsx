@@ -7,6 +7,7 @@ import { backgroundJson } from '../../api/backgroundFetch';
 import { queryKeys } from '../../api/queryKeys';
 import { normalizeProbabilityChanges } from '../../pages/markets/discovery';
 import { TOPIC_TILE_CLASS } from './topics';
+import RayRing from './RayRing';
 import type { RefObject } from 'react';
 import type { QueryFunctionContext, UseQueryResult } from '@tanstack/react-query';
 import type { LabelSource } from '../../utils/labelMapping';
@@ -33,21 +34,10 @@ export const TopicTile = ({ topic, size = 40, className = '' }: { topic: Pick<To
   </span>
 );
 
-// Semicircle gauge; the number sits on the arc's baseline and the label below it.
-export const ChanceGauge = ({ p, label = 'chance' }: { p: number; label?: string }) => {
-  const len = Math.PI * 26;
-  const tone = p >= 0.5 ? 'rgb(var(--yes))' : 'rgb(var(--no))';
-  return (
-    <div className='relative h-[52px] w-16 shrink-0' role='img' aria-label={`${pct(p)} ${label}`}>
-      <svg viewBox='0 0 64 34' className='absolute inset-x-0 top-0 h-[34px] w-16' aria-hidden='true'>
-        <path d='M6 31a26 26 0 0 1 52 0' fill='none' style={{ stroke: 'rgb(var(--surface-3))' }} strokeWidth='4.5' strokeLinecap='round' />
-        <path d='M6 31a26 26 0 0 1 52 0' fill='none' style={{ stroke: tone }} strokeWidth='4.5' strokeLinecap='round' strokeDasharray={`${len * p} ${len}`} />
-      </svg>
-      <span className='absolute inset-x-0 top-[19px] text-center text-[15px] font-bold leading-none tabular-nums text-fg' aria-hidden='true'>{pct(p)}</span>
-      <span className='absolute inset-x-0 top-[39px] text-center text-[11px] font-medium leading-none text-fg-muted' aria-hidden='true'>{label}</span>
-    </div>
-  );
-};
+// The ray ring with the chance in its middle; the label is spoken, not drawn, at card size.
+export const ChanceGauge = ({ p, label = 'chance', size = 60 }: { p: number; label?: string; size?: number }) => (
+  <RayRing p={p} size={size} ariaLabel={`${pct(p)} ${label}`} />
+);
 
 export const PointChange = ({ value, suffix = '', className = '' }: { value: number | null | undefined; suffix?: string; className?: string }) => {
   if (value === null || value === undefined || Number.isNaN(value)) return null;

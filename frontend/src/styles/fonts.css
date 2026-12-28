@@ -1,0 +1,18 @@
+/* Bitmap faces from The Ultimate Oldschool PC Font Pack by VileR (https://int10h.org/oldschool-pc-fonts/),
+   CC BY-SA 4.0; see src/assets/fonts/OLDSCHOOL-PC-FONTS-LICENSE.TXT. The gothic face is Trattatello, a macOS
+   system font; other systems fall back to Apple Chancery, Snell Roundhand or a cursive. */
+@font-face {
+  font-family: 'PC VGA';
+  src: url('../assets/fonts/WebPlus_IBM_VGA_8x16.woff') format('woff');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PC VGA Wide';
+  src: url('../assets/fonts/Web437_IBM_VGA_8x16-2x.woff') format('woff');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'PC BIOS';
+  src: url('../assets/fonts/WebPlus_IBM_BIOS.woff') format('woff');
+  font-display: swap;
+}

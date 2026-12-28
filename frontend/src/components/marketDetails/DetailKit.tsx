@@ -99,7 +99,8 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
             ))}
           </div>
         )}
-        <h1 className='text-[1.5rem] font-bold leading-tight tracking-[-0.02em] text-fg wrap-anywhere sm:text-[1.875rem]'>{title}</h1>
+        {/* The one-bet screen is the one place the question is set in gothic, large enough to read. */}
+        <h1 className='font-gothic text-[2.125rem] leading-[1.08] text-fg wrap-anywhere sm:text-[2.75rem]'>{title}</h1>
         <p className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-fg-muted'>
           <span className='inline-flex items-center gap-1.5'><Icon name='coin' size={15} /> <span className='tabular'>{formatNumber(Math.round(volume || 0), { compact: true })}</span> vol</span>
           <span className='inline-flex items-center gap-1.5'><Icon name='users' size={15} /> <span className='tabular'>{formatNumber(traders || 0)}</span> {traders === 1 ? 'trader' : 'traders'}</span>
@@ -113,7 +114,7 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
         <div className='mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-body-sm text-fg-muted'>
           <Link to={`/user/${creator}`} className='inline-flex min-h-6 items-center gap-2 rounded-sm hover:text-fg'>
             <Avatar emoji={creatorEmoji} name={creatorDisplayName ?? undefined} size={22} />
-            <span>{creatorDisplayName || <UserName username={creator} />}</span>
+            <span className='username'>{creatorDisplayName || <UserName username={creator} />}</span>
           </Link>
           <StewardTag username={steward} creatorUsername={creator} />
         </div>

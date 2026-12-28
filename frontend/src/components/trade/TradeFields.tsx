@@ -38,10 +38,8 @@ interface InlineAlertProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
 }
 
-const TONE = {
-  YES: { on: 'border-yes bg-yes text-on-yes', off: 'border-transparent bg-yes/10 text-yes hover:bg-yes/20' },
-  NO: { on: 'border-no bg-no text-on-no', off: 'border-transparent bg-no/10 text-no hover:bg-no/20' },
-};
+// Oval keys; the chosen one gets a yellow ring and the other dims.
+const KEY = { YES: 'key-yes', NO: 'key-no' };
 
 // Yes/No choice as native radios: arrow keys, labels and screen readers work without extra code.
 export const OutcomePicker = ({ legend = 'Outcome', hideLegend = false, value, onChange, yesLabel, noLabel, probability, disabledOutcomes = [], extra = {} }: OutcomePickerProps) => {
@@ -60,12 +58,12 @@ export const OutcomePicker = ({ legend = 'Outcome', hideLegend = false, value, o
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-[3.5rem] min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border px-3 py-2 text-center transition-colors duration-fast has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg
-                ${checked ? TONE[o.value].on : TONE[o.value].off} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+              className={`relative mb-[0.25em] flex min-h-[4rem] min-w-0 cursor-pointer flex-col items-center justify-center px-4 py-2 text-center has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg
+                ${KEY[o.value]} ${checked ? 'outline outline-[3px] outline-offset-[3px] outline-accent' : value ? 'opacity-50' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
             >
               <input type='radio' name={name} value={o.value} checked={checked} disabled={disabled} onChange={() => onChange(o.value)} className='sr-only' />
-              <span className='max-w-full truncate text-[0.9375rem] font-semibold'>{o.label}</span>
-              {o.p != null && <span className='text-caption font-semibold tabular-nums'>{formatProbability(o.p)}</span>}
+              <span className='max-w-full truncate text-body-sm'>{o.label}</span>
+              {o.p != null && <span className='font-num text-[1.25rem] leading-none'>{formatProbability(o.p)}</span>}
               {extra[o.value] && <span className='text-caption'>{extra[o.value]}</span>}
             </label>
           );

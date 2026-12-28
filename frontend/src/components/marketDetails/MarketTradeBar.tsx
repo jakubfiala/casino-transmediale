@@ -26,24 +26,24 @@ type TradeSheetProps = Omit<ComponentProps<typeof TradeTabs>, 'initialOutcome'> 
 export { TradeBarShell };
 
 export const LoginToTrade = ({ className = 'w-full' }) => (
-  <button type='button' className={`inline-flex h-12 items-center justify-center rounded-xl bg-accent px-5 text-[0.9375rem] font-semibold text-on-accent transition-colors hover:bg-accent-hover ${className}`} onClick={() => openLogin()}>
+  <button type='button' className={`inline-flex h-12 items-center justify-center bg-accent px-5 text-body text-on-accent transition-colors hover:bg-accent-hover ${className}`} onClick={() => openLogin()}>
     Log in to trade
   </button>
 );
 
-const BAR_BUTTON = 'inline-flex h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl px-3 text-[0.9375rem] font-semibold transition-colors';
+const BAR_BUTTON = 'mb-[0.25em] inline-flex h-12 min-w-0 items-center justify-center gap-1.5 px-4 text-body-sm';
 
 export const MarketTradeBar = ({ isLoggedIn, yesLabel, noLabel, probability, onPick }: MarketTradeBarProps) => (
   <TradeBarShell>
     {isLoggedIn ? (
       <div className='grid grid-cols-2 gap-2.5'>
-        <button type='button' className={`${BAR_BUTTON} bg-yes text-on-yes hover:bg-yes-hover`} onClick={() => onPick('YES')}>
+        <button type='button' className={`${BAR_BUTTON} key-yes`} onClick={() => onPick('YES')}>
           <span className='truncate'>Buy {yesLabel}</span>
-          <span className='tabular-nums opacity-80'>{pct(probability)}</span>
+          <span className='font-num'>{pct(probability)}</span>
         </button>
-        <button type='button' className={`${BAR_BUTTON} bg-no text-on-no hover:bg-no-hover`} onClick={() => onPick('NO')}>
+        <button type='button' className={`${BAR_BUTTON} key-no`} onClick={() => onPick('NO')}>
           <span className='truncate'>Buy {noLabel}</span>
-          <span className='tabular-nums opacity-80'>{pct(1 - probability)}</span>
+          <span className='font-num'>{pct(1 - probability)}</span>
         </button>
       </div>
     ) : (

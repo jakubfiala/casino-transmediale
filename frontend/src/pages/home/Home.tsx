@@ -89,7 +89,7 @@ function Home() {
           <RailList
             title='Most traded'
             icon='flame'
-            rows={trending.slice(0, 5).map((card) => ({ card, value: card.kind === 'group' ? `${card.answerCount} answers` : pct(card.p) }))}
+            rows={trending.slice(0, 5).map((card) => ({ card, value: card.kind === 'group' ? `${card.answerCount} answers` : '' }))}
             empty={feed.loading ? 'Loading markets…' : 'No open markets yet.'}
           />
           <RailList title='Closing soon' icon='clock' rows={closing} empty={feed.loading ? 'Loading markets…' : 'No open markets with a close date.'} />

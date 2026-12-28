@@ -12,7 +12,8 @@ export type StatusMarket = NonNullable<LabelSource> & {
   resolutionDateTime?: string | null;
 };
 
-export const Coin = ({ className = '' }: { className?: string }) => <Icon name='coin' size={16} className={`text-warning ${className}`} />;
+// The credit token: the CP437 inverse bullet, a little card with a hole punched in it.
+export const Coin = ({ className = '' }: { className?: string }) => <span className={`text-accent-fg ${className}`} aria-hidden='true'>◘</span>;
 
 // Credits with the coin glyph; screen readers hear "1,240 credits".
 export const CoinAmount = ({ value, compact = false, signed = false, className = '' }: { value: unknown; compact?: boolean; signed?: boolean; className?: string }) => (
@@ -86,8 +87,8 @@ export const StatusChip = ({ market, className = '' }: { market: StatusMarket | 
 
 export const Avatar = ({ emoji, name, size = 24, className = '' }: { emoji?: string | null; name?: string; size?: number; className?: string }) => (
   <span
-    className={`inline-flex shrink-0 items-center justify-center rounded-full bg-surface-3 ${className}`}
-    style={{ width: size, height: size, fontSize: size * 0.58 }}
+    className={`inline-flex shrink-0 items-center justify-center ${emoji ? '' : 'bg-surface-3'} ${className}`}
+    style={{ width: size, height: size, fontSize: emoji ? size * 0.85 : size * 0.58 }}
     aria-hidden='true'
     title={name}
   >

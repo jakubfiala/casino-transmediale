@@ -28,13 +28,11 @@ const BalancePill = ({ username, className = '' }: { username: string | null | u
   return (
     <Link
       to='/profile'
-      className={`items-center gap-2 rounded-full border border-border-subtle px-3.5 py-2 text-body-sm font-semibold text-fg transition-colors hover:border-border-strong ${className}`}
+      className={`items-center gap-1.5 px-2 py-1 text-on-strip hover:underline ${className}`}
       aria-label={known ? `Balance: ${userCredit} credits` : 'Your balance'}
     >
-      <span className='inline-flex h-5 w-5 items-center justify-center rounded-full bg-warning/20 text-warning' aria-hidden='true'>
-        <Icon name='coin' size={14} strokeWidth={2} />
-      </span>
-      {known ? <span className='tabular'>{formatNumber(userCredit)}</span> : <span className='h-4 w-10 animate-pulse rounded-xs bg-surface-3' aria-hidden='true' />}
+      <span className='text-body leading-none' aria-hidden='true'>◘</span>
+      {known ? <span className='font-num text-[0.8125rem] leading-none'>{formatNumber(userCredit)}</span> : <span className='h-4 w-10 animate-pulse bg-on-strip/30' aria-hidden='true' />}
     </Link>
   );
 };
@@ -77,7 +75,7 @@ const SearchPill = () => {
       }}
     >
       <label htmlFor='global-search' className='sr-only'>Search markets</label>
-      <Icon name='search' size={18} className='pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted' />
+      <Icon name='search' size={18} className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted' />
       <input
         ref={inputRef}
         id='global-search'
@@ -90,9 +88,9 @@ const SearchPill = () => {
         }}
         placeholder='Search markets'
         autoComplete='off'
-        className='h-11 w-full rounded-full border border-transparent bg-surface-2 pl-11 pr-12 text-body-sm text-fg placeholder:text-fg-muted transition-colors focus:border-border-strong focus:bg-surface-1 focus:outline-none'
+        className='h-10 w-full border border-on-strip/40 bg-canvas pl-10 pr-12 text-body-sm text-fg placeholder:text-fg-muted transition-colors focus:border-accent focus:outline-none'
       />
-      <kbd className='pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 rounded-xs border border-border-subtle px-1.5 font-sans text-micro text-fg-muted' aria-hidden='true'>/</kbd>
+      <kbd className='pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 border border-border-strong px-1.5 font-sans text-micro text-fg-muted' aria-hidden='true'>/</kbd>
     </form>
   );
 };
@@ -120,6 +118,7 @@ const AccountMenu = () => {
   const { data: profile } = useQuery({ ...privateProfileQuery(username, token), enabled: Boolean(isLoggedIn && username && token) });
   const displayName = profile?.displayname || username || '';
   const initials = initialsFor(displayName);
+  const emoji = profile?.personalEmoji;
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -163,12 +162,12 @@ const AccountMenu = () => {
         aria-controls='account-panel'
         aria-expanded={open}
         aria-label={isLoggedIn ? `Account menu for ${displayName}` : 'Menu'}
-        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full text-body-sm font-bold uppercase transition-colors ${
-          isLoggedIn ? 'bg-surface-3 text-fg hover:bg-border-subtle' : 'text-fg-secondary hover:bg-surface-2 hover:text-fg'
+        className={`relative inline-flex h-10 min-w-10 items-center justify-center text-body-sm uppercase text-on-strip transition-colors hover:bg-on-strip/15 ${
+          isLoggedIn && !emoji ? 'border border-on-strip/50' : ''
         }`}
       >
-        {isLoggedIn ? initials : <Icon name='menu' size={20} />}
-        {pendingReviewCount > 0 && <span className='absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-canvas bg-accent' aria-hidden='true' />}
+        {isLoggedIn ? (emoji ? <span className='text-[1.75rem] leading-none'>{emoji}</span> : initials) : <Icon name='menu' size={20} />}
+        {pendingReviewCount > 0 && <span className='absolute right-0 top-0 h-2.5 w-2.5 bg-accent' aria-hidden='true' />}
       </button>
       {open && (
         <div
@@ -178,11 +177,11 @@ const AccountMenu = () => {
         >
           {isLoggedIn && (
             <div className='flex items-center gap-3 border-b border-border-subtle px-3 pb-3 pt-2'>
-              <span className='inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent text-body-sm font-bold uppercase text-on-accent' aria-hidden='true'>
-                {initials}
+              <span className={`inline-flex h-10 w-10 items-center justify-center uppercase ${emoji ? 'text-[1.75rem]' : 'bg-accent text-body-sm text-on-accent'}`} aria-hidden='true'>
+                {emoji || initials}
               </span>
               <div className='min-w-0'>
-                <p className='truncate text-body-sm font-semibold text-fg'>{displayName}</p>
+                <p className='username truncate text-body-sm text-fg'>{displayName}</p>
                 <p className='truncate text-caption text-fg-muted'>Login: <span className='font-mono'>{username}</span></p>
                 <p className='text-caption text-fg-muted'>{isAdmin ? 'Administrator' : usertype === 'MODERATOR' ? 'Moderator' : 'Member'}</p>
               </div>
@@ -235,11 +234,11 @@ const NotificationBell = ({ username, token }: { username?: string | null; token
       to='/notifications'
       aria-current={active ? 'page' : undefined}
       aria-label={count > 0 ? `Notifications, ${count} unread` : 'Notifications'}
-      className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${active ? 'bg-surface-2 text-fg' : 'text-fg-secondary hover:bg-surface-2 hover:text-fg'}`}
+      className={`relative inline-flex h-10 w-10 items-center justify-center transition-colors ${active ? 'bg-accent text-on-accent' : 'text-on-strip hover:bg-on-strip/15'}`}
     >
-      <Icon name='bell' size={20} />
+      <Icon name='bell' size={22} />
       {count > 0 && (
-        <span className='absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-canvas bg-accent px-1 text-micro font-bold tabular text-on-accent' aria-hidden='true'>
+        <span className='absolute -right-0.5 top-0 inline-flex h-5 min-w-5 items-center justify-center bg-[rgb(var(--ring-hand))] px-1 text-micro tabular text-white' aria-hidden='true'>
           {count > 99 ? '99+' : count}
         </span>
       )}
@@ -254,34 +253,35 @@ const TopNav = () => {
   const showBalance = isLoggedIn && usertype !== 'ADMIN' && !changePasswordNeeded;
 
   return (
-    <header className='sticky top-0 z-nav border-b border-border-subtle bg-canvas/95 backdrop-blur-sm supports-[backdrop-filter]:bg-canvas/85'>
-      <div className='mx-auto flex h-16 max-w-content items-center gap-3 px-4 sm:h-[4.5rem] sm:px-6 lg:gap-8 lg:px-8'>
+    <header className='sticky top-0 z-nav bg-strip text-on-strip'>
+      <div className='mx-auto flex h-14 max-w-content items-center gap-3 px-4 sm:h-16 sm:px-6 lg:gap-6 lg:px-8'>
         <BrandMark />
         <SearchPill />
         <nav aria-label='Primary' className='ml-auto hidden items-center gap-1 lg:flex'>
-          {links.map((item) => {
+          {links.map((item, k) => {
             const active = isActivePath(item, location);
             return (
               <Link
                 key={item.to}
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
-                className={`rounded-full px-3 py-2 text-body-sm font-medium transition-colors ${active ? 'bg-surface-2 text-fg' : 'text-fg-secondary hover:text-fg'}`}
+                className={`px-2.5 py-1.5 text-body transition-colors ${active ? 'bg-accent text-on-accent' : 'text-on-strip hover:bg-on-strip/15'}`}
               >
+                <span aria-hidden='true'>{k + 1}) </span>
                 {item.label}
               </Link>
             );
           })}
         </nav>
-        <div className='ml-auto flex items-center gap-2 lg:ml-0'>
+        <div className='ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0'>
           {showBalance && <BalancePill username={username} className='inline-flex' />}
           {canCreateMarket && (
-            <Link to='/create' className='hidden h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-body-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover sm:inline-flex'>
+            <Link to='/create' className='hidden h-9 items-center gap-1.5 bg-accent px-3 text-body-sm text-on-accent transition-colors hover:bg-accent-hover sm:inline-flex'>
               <Icon name='plus' size={16} strokeWidth={2.25} />
               Create
             </Link>
           )}
-          {!isLoggedIn && <LoginModalButton className='hidden h-10 items-center gap-1.5 rounded-full bg-accent px-4 text-body-sm font-semibold text-on-accent hover:bg-accent-hover sm:inline-flex' />}
+          {!isLoggedIn && <LoginModalButton className='hidden h-9 items-center gap-1.5 bg-accent px-3 text-body-sm text-on-accent hover:bg-accent-hover sm:inline-flex' />}
           {isLoggedIn && !changePasswordNeeded && <NotificationBell username={username} token={token} />}
           <AccountMenu />
         </div>
@@ -305,7 +305,7 @@ export const BottomTabs = () => {
               <Link
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-micro font-medium ${active ? 'text-fg' : 'text-fg-muted'}`}
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-caption ${active ? 'text-accent-fg' : 'text-fg-muted'}`}
               >
                 {primaryAction ? (
                   <span className='inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent text-on-accent' aria-hidden='true'>

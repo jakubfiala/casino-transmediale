@@ -21,6 +21,7 @@ import { topicForMarket } from '../markets/topics';
 import { useMarketLabels } from '../../hooks/useMarketLabels';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import { formatDate, formatProbability } from '../../utils/format';
+import RayRing from '../markets/RayRing';
 import type { ReactNode } from 'react';
 import type { NormalizedCreator, NormalizedDescriptionAmendment, NormalizedFreshness, NormalizedMarket, NormalizedMarketDetails } from '../../hooks/useMarketDetails';
 
@@ -165,15 +166,15 @@ function MarketDetailsTable({
 
           <section aria-labelledby='chance-heading' className={`${PANEL} p-5 sm:p-6`}>
             <h2 id='chance-heading' className='sr-only'>Chance over time</h2>
-            <p className='mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1'>
-              <span className='text-[2.75rem] font-bold leading-none tracking-[-0.03em] tabular-nums text-fg'>
-                {formatProbability(currentProbability, { open: isOpen })}
-              </span>
-              <span className='text-body font-medium text-fg-secondary'>
-                chance of <span className='font-semibold text-yes'>{yesLabel}</span>
-              </span>
-              {delta !== null && delta !== 0 && <PointChange value={delta} suffix={Math.abs(delta) === 1 ? ' pt this week' : ' pts this week'} className='text-body-sm' />}
-            </p>
+            <div className='mb-4 flex items-center gap-5'>
+              <RayRing p={Number(currentProbability) || 0} size={128} value={formatProbability(currentProbability, { open: isOpen }).replace('%', '')} label='chance' ariaLabel={`${formatProbability(currentProbability, { open: isOpen })} chance of ${yesLabel}`} />
+              <p className='flex flex-col gap-1'>
+                <span className='text-body text-fg-secondary'>
+                  chance of <span className='text-yes'>{yesLabel}</span>
+                </span>
+                {delta !== null && delta !== 0 && <PointChange value={delta} suffix={Math.abs(delta) === 1 ? ' pt this week' : ' pts this week'} className='text-body-sm' />}
+              </p>
+            </div>
             {history.length > 1 ? (
               <ProbabilityChart series={[{ label: yesLabel, history }]} height={wide ? 300 : 200} label={`Chance of ${yesLabel} over time`} />
             ) : (

@@ -11,7 +11,7 @@ const UserName = ({ username, fallback = 'Unknown player' }: { username?: string
   const { data, isPending } = usePublicName(username);
   if (!username) return <>{fallback}</>;
   if (isPending) return <span className='text-fg-muted' aria-label='Loading name'>…</span>;
-  return <>{data?.displayName || fallback}</>;
+  return <span className='username'>{data?.displayName || fallback}</span>;
 };
 
 export default UserName;

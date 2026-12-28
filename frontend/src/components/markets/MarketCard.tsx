@@ -19,7 +19,7 @@ interface TradeButtonProps {
   compact?: boolean;
 }
 
-const CARD = 'min-w-0 group/card relative flex min-h-[13rem] flex-col rounded-2xl border border-border-subtle bg-surface-1 p-4 transition-[border-color,box-shadow] duration-fast hover:border-border-strong hover:shadow-[0_8px_28px_-14px_rgb(0_0_0/0.45)]';
+const CARD = 'min-w-0 group/card relative flex min-h-[13rem] flex-col rounded-2xl border border-border-subtle bg-surface-1 p-4 transition-[border-color,box-shadow] duration-fast hover:border-border-strong';
 
 export const isOpen = (market: StatusMarket | null | undefined) => statusFor(market).tone === 'open' || statusFor(market).tone === 'warning';
 
@@ -63,9 +63,9 @@ const Title = ({ card }: { card: FeedCard }) => (
 const TradeButton = ({ to, tone, children, context, compact = false }: TradeButtonProps) => (
   <Link
     to={to}
-    className={`relative z-[1] inline-flex min-w-0 items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors duration-fast ${
-      compact ? 'h-7 min-w-[2.75rem] px-2.5 text-caption' : 'h-10 px-2 text-body-sm'
-    } ${tone === 'yes' ? 'bg-yes/15 text-yes hover:bg-yes hover:text-on-yes' : 'bg-no/15 text-no hover:bg-no hover:text-on-no'}`}
+    className={`relative z-[1] inline-flex min-w-0 items-center justify-center whitespace-nowrap ${
+      compact ? 'mb-[0.2em] h-7 min-w-[3.25rem] px-2.5 text-caption' : 'mb-[0.25em] h-11 px-3 text-body-sm'
+    } ${tone === 'yes' ? 'key-yes' : 'key-no'}`}
   >
     <span className='min-w-0 truncate'>{children}</span>
     {context && <span className='sr-only'> on {context}</span>}
