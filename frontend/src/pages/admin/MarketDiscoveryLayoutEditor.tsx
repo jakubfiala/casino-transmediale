@@ -217,7 +217,6 @@ function MarketDiscoveryLayoutEditor() {
           pinType,
           marketId: pinType === 'market' ? '' : 0,
           targetPageSlug: pinType === 'discovery_page' ? firstActiveTagSlug : '',
-          label: pinType === 'market' ? '' : 'Featured Topic',
           sortOrder: nextSortOrder(state.pins),
         },
       ],

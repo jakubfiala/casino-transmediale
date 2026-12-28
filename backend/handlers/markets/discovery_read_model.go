@@ -86,7 +86,6 @@ type discoveryPinResponse struct {
 	PinType        string `json:"pinType"`
 	MarketID       int64  `json:"marketId,omitempty"`
 	TargetPageSlug string `json:"targetPageSlug,omitempty"`
-	Label          string `json:"label,omitempty"`
 	SortOrder      int    `json:"sortOrder"`
 }
 
@@ -369,7 +368,6 @@ func discoveryPinResponses(pins []models.MarketDiscoveryPin) []discoveryPinRespo
 			ID:             pin.ID,
 			PinType:        pin.PinType,
 			TargetPageSlug: pin.TargetPageSlug,
-			Label:          pin.Label,
 			SortOrder:      pin.SortOrder,
 		}
 		if pin.MarketID != nil {

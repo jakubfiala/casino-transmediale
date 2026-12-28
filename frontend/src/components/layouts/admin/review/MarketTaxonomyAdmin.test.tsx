@@ -11,6 +11,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test('changes a tag’s colour without losing its other fields', async () => {
+  const tag = { id: 1, slug: 'stage', displayName: 'Stage', description: 'About', colorKey: 'sky', sortOrder: 3, isActive: true };
+  let sent: unknown;
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+    if (init?.body) sent = JSON.parse(String(init.body));
+    return new Response(JSON.stringify({ ok: true, result: init?.body ? { ...tag, colorKey: 'rose' } : { tags: [tag], total: 1 } }), { status: 200 });
+  }));
+
+  render(<QueryClientProvider client={new QueryClient()}><MarketTaxonomyAdmin /></QueryClientProvider>);
+  fireEvent.click(await screen.findByLabelText('Colour of Stage: Sky'));
+  fireEvent.click(screen.getByRole('option', { name: /rose/i }));
+  await screen.findByLabelText('Colour of Stage: Rose');
+  expect(sent).toMatchObject({ displayName: 'Stage', description: 'About', colorKey: 'rose', sortOrder: 3 });
+});
+
 test('renames a tag without losing its other fields, then deletes it once confirmed', async () => {
   const tag = { id: 1, slug: 'stage', displayName: 'Stage', description: 'About', colorKey: 'sky', sortOrder: 3, isActive: true };
   const sent: Array<{ method: string; url: string; body: unknown }> = [];

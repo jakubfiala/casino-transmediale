@@ -10671,9 +10671,6 @@ components:
         targetPageSlug:
           type: string
           maxLength: 96
-        label:
-          type: string
-          maxLength: 160
         sortOrder:
           type: integer
 

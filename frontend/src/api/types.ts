@@ -791,7 +791,6 @@ export interface DiscoveryPin {
   pinType: string;
   marketId?: number;
   targetPageSlug?: string;
-  label?: string;
   sortOrder: number;
 }
 

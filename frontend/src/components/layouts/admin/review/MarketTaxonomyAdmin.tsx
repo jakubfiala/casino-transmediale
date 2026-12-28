@@ -109,6 +109,11 @@ export const MarketTaxonomyAdmin = () => {
     return `Renamed ${tag.displayName} to ${updated.displayName}.`;
   });
 
+  const recolorTag = (tag: AdminMarketTag, colorKey: string) => changeTag(tag, 'Unable to change the tag’s colour.', async () => {
+    const updated = await saveTag(tag, { colorKey });
+    return `Changed the colour of ${updated.displayName}.`;
+  });
+
   const deleteTag = async (tag: AdminMarketTag) => {
     if (!window.confirm(`Delete "${tag.displayName}" permanently?\n\nIt will be removed from every market that has it, and its topic pins and topic page settings are deleted too. This can’t be undone.`)) return;
     await changeTag(tag, 'Unable to delete market tag.', async () => {
@@ -146,6 +151,7 @@ export const MarketTaxonomyAdmin = () => {
             busy={busySlug === tag.slug}
             onToggleActive={() => setTagActive(tag, !tag.isActive)}
             onRename={(displayName) => renameTag(tag, displayName)}
+            onRecolor={(colorKey) => recolorTag(tag, colorKey)}
             onDelete={() => deleteTag(tag)}
           />
         ))}
