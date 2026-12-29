@@ -2,9 +2,11 @@ import { Link } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../helpers/AuthContent';
 import { isStaff } from '../../helpers/isStaff';
+import Icon from '../../components/ui/Icon';
+import Switch from '../../components/ui/Switch';
 import { toast } from '../../components/ui/Toast';
 import { games } from '../../games/registry';
-import { formatCoins } from '../../games/sdk';
+import { formatNumber } from '../../utils/format';
 import { ME_KEY, fetchPlayer, setHappyHour, settingsKey, settingsQuery } from './gamesApi';
 
 const HappyHourSwitch = ({ on }: { on: boolean }) => {
@@ -19,12 +21,10 @@ const HappyHourSwitch = ({ on }: { on: boolean }) => {
     onError: (error) => toast(error.message, { tone: 'error' }),
   });
   return (
-    <label className='flex items-center gap-3 font-semibold'>
-      Happy hour
-      <button type='button' role='switch' aria-checked={on} className='casino-switch' disabled={toggle.isPending} onClick={() => toggle.mutate()}>
-        <span className='sr-only'>Happy hour</span>
-      </button>
-    </label>
+    <div className='flex items-center gap-3 uppercase'>
+      <span aria-hidden='true'>Happy hour</span>
+      <Switch checked={on} onChange={() => toggle.mutate()} disabled={toggle.isPending} label='Happy hour' />
+    </div>
   );
 };
 
@@ -37,41 +37,57 @@ const GamesHome = () => {
   const visible = games.filter((game) => !game.happyHour || happyHour);
 
   return (
-    <div className='mx-auto max-w-7xl px-6 py-8'>
-      <header className='mb-10 flex flex-wrap items-center justify-between gap-6'>
-        <div>
-          <h1 className='text-4xl font-extrabold tracking-tight'>Casino Transmediale</h1>
-          {me.data && (
-            <p className='mt-1 text-lg text-[color:var(--casino-muted)]'>
-              {me.data.displayName} · <span className='font-bold text-[color:var(--casino-gold)]'>{formatCoins(me.data.balance)}</span>
-            </p>
-          )}
+    <>
+      <header className='sticky top-0 z-nav bg-strip text-on-strip'>
+        <div className='mx-auto flex min-h-16 max-w-content flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 sm:px-6 lg:px-8'>
+          <h1 className='text-[1.25rem] uppercase leading-none tracking-[0.02em] sm:text-[1.5rem]'>Casino Transmediale</h1>
+          <div className='ml-auto flex flex-wrap items-center gap-x-6 gap-y-2'>
+            {isStaff(usertype, moderatorStatus) && settings.data && <HappyHourSwitch on={happyHour} />}
+            {me.data && (
+              <p className='flex items-center gap-1.5'>
+                <span className='sr-only'>Balance:</span>
+                <span className='leading-none' aria-hidden='true'>◘</span>
+                <span className='font-num text-body-sm leading-none'>{formatNumber(me.data.balance)}</span>
+              </p>
+            )}
+            <button type='button' className='inline-flex min-h-11 items-center gap-2 px-3 uppercase transition-colors hover:bg-on-strip/15' onClick={logout}>
+              <Icon name='logout' />
+              Sign out
+            </button>
+          </div>
         </div>
-        <div className='flex flex-wrap items-center gap-6'>
-          {isStaff(usertype, moderatorStatus) && settings.data && <HappyHourSwitch on={happyHour} />}
-          <button type='button' className='casino-btn' onClick={logout}>
-            Sign out
-          </button>
-        </div>
+        <p className='bg-msg py-0.5 text-body-sm uppercase text-on-msg'>
+          <span className='mx-auto block max-w-content px-4 sm:px-6 lg:px-8'>Welcome{me.data && `, ${me.data.displayName}`}. Pick a game.</span>
+        </p>
       </header>
 
-      {happyHour && <p className='mb-6 text-center text-xl font-bold text-[color:var(--casino-pink)]'>★ Happy hour! ★</p>}
+      <main className='mx-auto max-w-content px-4 py-8 sm:px-6 lg:px-8'>
+        <div className='mb-6 flex flex-wrap items-center justify-between gap-4'>
+          <h2 className='page-title'>Games</h2>
+          {happyHour && <p className='bg-accent px-3 py-1 uppercase text-on-accent'>★ Happy hour ★</p>}
+        </div>
 
-      <ul className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
-        {visible.map((game) => (
-          <li key={game.id}>
-            <Link to={`/games/${game.id}`} className='casino-card h-full'>
-              {game.cover ? <img src={game.cover} alt='' /> : <div className='aspect-[4/3] bg-[color:var(--casino-line)]' />}
-              <div className='space-y-1 p-4'>
-                <h2 className='text-xl font-bold'>{game.name}</h2>
-                <p className='casino-clamp-2 text-[color:var(--casino-muted)]'>{game.description}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {visible.length === 0 && <p className='text-center text-[color:var(--casino-muted)]'>No games right now.</p>}
-    </div>
+        <ul className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+          {visible.map((game, k) => (
+            <li key={game.id}>
+              <Link to={`/games/${game.id}`} className='panel group flex h-full flex-col transition-colors hover:border-accent focus-visible:border-accent'>
+                <h3 className='strip group-hover:bg-accent group-hover:text-on-accent group-focus-visible:bg-accent group-focus-visible:text-on-accent'>
+                  <span><span aria-hidden='true'>{k + 1}) </span>{game.name}</span>
+                </h3>
+                {/* Screened over strip blue, so every cover is blue and white until it is picked. */}
+                <div className='aspect-[4/3] bg-strip'>
+                  {game.cover && <img src={game.cover} alt='' className='h-full w-full object-cover mix-blend-screen grayscale group-hover:mix-blend-normal group-hover:grayscale-0 group-focus-visible:mix-blend-normal group-focus-visible:grayscale-0' />}
+                </div>
+                <div className='p-4'>
+                  <p className='line-clamp-2 text-fg-secondary'>{game.description}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {visible.length === 0 && <p className='panel panel-pad text-center text-fg-muted'>No games right now.</p>}
+      </main>
+    </>
   );
 };
 
