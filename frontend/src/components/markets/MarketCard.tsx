@@ -90,7 +90,7 @@ const BinaryCard = ({ card, history }: { card: BinaryCardData; history?: ChartPo
         </div>
       ) : (
         <>
-          <div className='mt-2 h-10'>{history && <Sparkline history={history} height={40} color={card.p >= 0.5 ? 'rgb(var(--yes))' : 'rgb(var(--no))'} />}</div>
+          <div className='mt-3 h-12'>{history && <Sparkline history={history} height={48} />}</div>
           {open ? (
             <div className='mt-2 grid grid-cols-2 gap-2'>
               <TradeButton to={`${card.href}?side=yes`} tone='yes' context={card.title}>Buy {yes}</TradeButton>

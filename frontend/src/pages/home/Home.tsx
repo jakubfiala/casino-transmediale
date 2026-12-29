@@ -6,10 +6,8 @@ import { queryKeys } from '../../api/queryKeys';
 import Icon from '../../components/ui/Icon';
 import MarketCard, { MarketCardSkeleton, isOpen } from '../../components/markets/MarketCard';
 import { RailList } from '../../components/markets/FeaturedHero';
-import StonksBanner from '../../components/home/StonksBanner';
-import type { TickerItem } from '../../components/home/StonksBanner';
 import { useMarketFeed } from '../../components/markets/useMarketFeed';
-import { TopicTile, pct } from '../../components/markets/MarketKit';
+import { TopicTile } from '../../components/markets/MarketKit';
 import { formatRelative } from '../../utils/format';
 import type { QueryFunctionContext } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -31,7 +29,7 @@ const useHomeContent = () => {
 
 const SectionHead = ({ id, title, to, linkLabel }: { id: string; title: ReactNode; to?: string; linkLabel?: ReactNode }) => (
   <div className='mb-4 flex items-end justify-between gap-4'>
-    <h2 id={id} className='text-[1.375rem] font-bold tracking-[-0.02em] text-fg'>{title}</h2>
+    <h2 id={id} className='section-title text-[1.375rem]'>{title}</h2>
     {to && (
       <Link to={to} className='inline-flex items-center gap-1 rounded-sm text-body-sm font-semibold text-fg-secondary hover:text-fg'>
         {linkLabel}
@@ -51,17 +49,6 @@ function Home() {
     () => open.filter((c) => c.closes).sort((a, b) => new Date(a.closes!).getTime() - new Date(b.closes!).getTime()).slice(0, 4).map((card) => ({ card, value: formatRelative(card.closes!) })),
     [open]
   );
-  // The banner's ticker tape: the trending markets, shortened, with their odds.
-  const tickers = useMemo<TickerItem[]>(
-    () => trending.slice(0, 12).map((card) => {
-      const title = card.title || 'Market';
-      const label = title.length > 32 ? `${title.slice(0, 31)}…` : title;
-      return card.kind === 'group'
-        ? { label, value: `${card.answerCount} answers`, up: true }
-        : { label, value: pct(card.p), up: card.p >= 0.5 };
-    }),
-    [trending]
-  );
   const topics = useMemo(() => {
     const counts = new Map<string, { topic: Topic; count: number }>();
     open.forEach((c) => {
@@ -75,8 +62,9 @@ function Home() {
 
   return (
     <div className='space-y-12'>
-      <StonksBanner tickers={tickers} />
-      <div className='grid gap-8 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start'>
+      {/* The page's heading for screen readers; the grid's own spacing starts the page. */}
+      <h1 className='sr-only'>Casino Transmediale</h1>
+      <div className='!mt-0 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:items-start'>
         <section aria-labelledby='home-trending' className='min-w-0'>
           <SectionHead id='home-trending' title='Trending markets' to='/markets' linkLabel='All markets' />
           <div className='grid gap-4 sm:grid-cols-2'>

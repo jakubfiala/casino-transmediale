@@ -108,8 +108,8 @@ const ProbabilityChart = ({ series = [], height = 320, accent = 'rgb(var(--fg))'
             <AreaChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id={gid} x1='0' x2='0' y1='0' y2='1'>
-                  <stop offset='0%' stopColor='rgb(var(--ring-pie))' stopOpacity={0.9} />
-                  <stop offset='100%' stopColor='rgb(var(--strip))' stopOpacity={0.12} />
+                  <stop offset='0%' stopColor='rgb(var(--chart))' stopOpacity={1} />
+                  <stop offset='100%' stopColor='rgb(var(--chart2))' stopOpacity={0.2} />
                 </linearGradient>
               </defs>
               {grid}

@@ -60,7 +60,8 @@ interface SparklineProps {
   className?: string;
 }
 
-export const Sparkline = ({ history, height = 40, color = 'rgb(var(--yes))', className = '' }: SparklineProps) => {
+// The line is white (or a series colour); the fill is the terminal's blue gradient, as on the big chart.
+export const Sparkline = ({ history, height = 40, color = 'rgb(var(--fg))', className = '' }: SparklineProps) => {
   const id = useId().replace(/:/g, '');
   const d = useMemo(() => {
     if (!history || history.length < 2) return null;
@@ -76,12 +77,12 @@ export const Sparkline = ({ history, height = 40, color = 'rgb(var(--yes))', cla
     <svg viewBox={`0 0 200 ${height}`} preserveAspectRatio='none' className={`w-full ${className}`} style={{ height }} aria-hidden='true'>
       <defs>
         <linearGradient id={id} x1='0' x2='0' y1='0' y2='1'>
-          <stop offset='0%' style={{ stopColor: color, stopOpacity: 0.28 }} />
-          <stop offset='100%' style={{ stopColor: color, stopOpacity: 0 }} />
+          <stop offset='0%' style={{ stopColor: 'rgb(var(--chart))', stopOpacity: 1 }} />
+          <stop offset='100%' style={{ stopColor: 'rgb(var(--chart2))', stopOpacity: 0 }} />
         </linearGradient>
       </defs>
       <path d={d.area} style={{ fill: `url(#${id})` }} />
-      <path d={d.line} fill='none' style={{ stroke: color }} strokeWidth='1.75' vectorEffect='non-scaling-stroke' />
+      <path d={d.line} fill='none' style={{ stroke: color }} strokeWidth='1.5' vectorEffect='non-scaling-stroke' />
     </svg>
   );
 };

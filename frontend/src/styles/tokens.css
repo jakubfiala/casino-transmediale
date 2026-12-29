@@ -50,6 +50,9 @@
   --ring-dim: 27 27 94;
   --ring-hand: 255 85 85;
   --ring-pie: 107 107 255;
+  /* Chart fill: bright blue at the line fading to near-black at the floor. */
+  --chart: 43 43 255;
+  --chart2: 0 0 51;
   --key-yes: 255 255 255;
   --key-yes-edge: 138 138 138;
   --on-key-yes: 0 0 170;
@@ -119,6 +122,8 @@
   --ring-dim: 206 206 230;
   --ring-hand: 224 0 0;
   --ring-pie: 0 0 170;
+  --chart: 43 43 255;
+  --chart2: 200 200 245;
   --key-yes: 0 0 170;
   --key-yes-edge: 0 0 90;
   --on-key-yes: 255 255 255;
