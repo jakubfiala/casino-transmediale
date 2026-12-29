@@ -63,7 +63,7 @@ const MarketTicker = ({ greeting }: { greeting: string }) => {
       {children}
     </Link>
   );
-  if (top[0]) items.push({ key: `top-${top[0].key}`, node: link(top[0], <>Most traded: {short(top[0].title)} <span className='font-num'>{pct(top[0].p)}</span></>) });
+  if (top[0]) items.push({ key: `top-${top[0].key}`, node: link(top[0], <>Most traded: {short(top[0].title)} {pct(top[0].p)}</>) });
   const trade = ({ bet, card }: { bet: MarketBet; card: BinaryCard }, i: number) => {
     const labels = getMarketLabels(card.market);
     const side = bet.outcome === 'NO' ? labels.no : bet.outcome === 'YES' ? labels.yes : bet.outcome;
@@ -74,7 +74,7 @@ const MarketTicker = ({ greeting }: { greeting: string }) => {
   };
   trades.slice(0, 3).forEach(trade);
   if (closing[0]) items.push({ key: `close-${closing[0].key}`, node: link(closing[0], <>Closing soon: {short(closing[0].title)} {formatRelative(closing[0].closes!)}</>) });
-  top.slice(1).forEach((card) => items.push({ key: `top-${card.key}`, node: link(card, <>{short(card.title)} <span className='font-num'>{pct(card.p)}</span></>) }));
+  top.slice(1).forEach((card) => items.push({ key: `top-${card.key}`, node: link(card, <>{short(card.title)} {pct(card.p)}</>) }));
   trades.slice(3).forEach((t, i) => trade(t, i + 3));
   if (closing[1]) items.push({ key: `close-${closing[1].key}`, node: link(closing[1], <>Closing soon: {short(closing[1].title)} {formatRelative(closing[1].closes!)}</>) });
 
