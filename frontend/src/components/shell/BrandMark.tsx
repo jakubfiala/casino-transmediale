@@ -8,7 +8,7 @@ interface BrandMarkProps {
 }
 
 const BrandMark = ({ showWordmark = true, className = '' }: BrandMarkProps) => (
-  <Link to='/' className={`inline-flex shrink-0 items-center gap-2.5 rounded-md ${className}`} aria-label='Casino Transmediale home'>
+  <Link to='/markets' className={`inline-flex shrink-0 items-center gap-2.5 rounded-md ${className}`} aria-label='Casino Transmediale home'>
     {showWordmark && (
       <span className='text-[1.25rem] uppercase leading-none tracking-[0.02em] text-on-strip sm:text-[1.5rem]'>
         Casino<span className='hidden min-[400px]:inline'> Transmediale</span>

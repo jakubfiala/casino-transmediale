@@ -150,7 +150,7 @@ const AccountMenu = () => {
   const tabPaths = new Set(mobileTabs.map((t) => t.to));
   const phoneOnly = primary.filter((item) => !tabPaths.has(item.to) && item.to !== '/profile');
   // Between the phone tab bar and the desktop bar links, the menu carries the bar destinations.
-  const tabletOnly = primary.filter((item) => BAR_LINKS.has(item.to) || item.to === '/');
+  const tabletOnly = primary.filter((item) => BAR_LINKS.has(item.to));
   const close = () => setOpen(false);
   const isAdmin = usertype === 'ADMIN';
 
