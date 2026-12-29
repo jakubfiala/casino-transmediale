@@ -13,7 +13,8 @@ The look is a blue-screen trading terminal: black, with Bloomberg-style habits (
 - **Ray ring.** `RayRing` replaces the semicircle gauge. It is 100 rays lit up to the chance, with a dithered edge, a red hand at the current value, a halftone pie and a north mark. Its sizes: cards and rails (`ChanceGauge`), the featured carousel (with a 0/25/50/75 scale), and the chance block on a market page.
 - **Oval keys.** Yes/No actions are oval keys with a pressed edge (`.key-yes`, `.key-no`; `.btn-yes`/`.btn-no` map to them). On dark, Yes is white with blue ink and No is blue with white ink; paper reverses them. In the ticket the chosen key gets a yellow ring and the other dims.
 - **Shell.** The top bar is the blue strip: the wordmark on the left ("Casino T." under 400px), search, numbered links ("1) Markets"), then balance (◘ plus a BIOS figure), alerts and the emoji avatar on the right. Phones keep the bottom tab bar.
-- **Unchanged from Direction A.** Layouts, routes, topic tabs, featured carousel and rails, card grid, sticky ticket, outcome-label rules, focus rules and data pacing (`api/backgroundFetch.js`). The `/games` kiosk keeps its own styles.
+- **Unchanged from Direction A.** Layouts, routes, topic tabs, featured carousel and rails, card grid, sticky ticket, outcome-label rules, focus rules and data pacing (`api/backgroundFetch.js`).
+- **Games kiosk.** `/games` uses the same terminal parts, always in the dark theme. The splash runs a dithered ripple in strip blue on message-line grey (`pages/games/dither.ts`), and game covers are tinted strip blue and white until hovered or focused. Each game keeps its own art.
 
 ## 0. Design stance (read this first)
 

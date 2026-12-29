@@ -31,6 +31,9 @@ const builtIndex = `<!DOCTYPE html>
   <meta name="description" content="Generic site description." />
   <script src="/theme-init.js"></script>
   <title>Casino Transmediale</title>
+  <meta property="og:title" content="Generic share title" />
+  <meta property="og:image" content="https://kconfs.com/og/generic-banner.png" />
+  <meta name="twitter:card" content="generic_card" />
   <script type="module" crossorigin src="/assets/index-D0lEMGbz.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/react-nL95S5rB.js">
   <link rel="stylesheet" crossorigin href="/assets/index-BIcxrw-_.css">
@@ -82,7 +85,7 @@ func TestMarketShareShellHandlerEmitsOpenGraphHTML(t *testing.T) {
 			t.Fatalf("share shell missing %q in body:\n%s", want, body)
 		}
 	}
-	for _, unwanted := range []string{"<title>Casino Transmediale</title>", "Generic site description."} {
+	for _, unwanted := range []string{"<title>Casino Transmediale</title>", "Generic site description.", "Generic share title", "generic-banner.png", "generic_card"} {
 		if strings.Contains(body, unwanted) {
 			t.Fatalf("generic %q should be replaced by the market's metadata:\n%s", unwanted, body)
 		}

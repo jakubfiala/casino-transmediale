@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useAuth } from '../../helpers/AuthContent';
 import Dialog from '../../components/ui/Dialog';
+import Icon from '../../components/ui/Icon';
 import { findGame } from '../../games/registry';
 import type { GameApi, GameApiError, Player, PlayerSlot } from '../../games/sdk';
 import { ME_KEY, changeBalance, fetchPlayer, settingsQuery, signInPlayer } from './gamesApi';
@@ -63,9 +64,9 @@ const OpponentSignIn = ({ open, onDone }: { open: boolean; onDone: (opponent: Op
 
 const GameCrashed = () => (
   <div className='grid min-h-dvh place-items-center p-8 text-center'>
-    <div className='space-y-4'>
-      <p className='text-2xl font-bold'>This game crashed.</p>
-      <Link to='/games' className='casino-btn'>Back to the games</Link>
+    <div className='space-y-6'>
+      <p className='page-title'>This game crashed.</p>
+      <Link to='/games' className='btn btn-primary btn-lg'>Back to the games</Link>
     </div>
   </div>
 );
@@ -130,17 +131,18 @@ const GamePage = () => {
   const { Component } = game;
   return (
     <div className='relative min-h-dvh'>
-      <Link to='/games' className='casino-btn fixed left-4 top-4 z-50 min-h-11 px-4 shadow-lg' aria-label='Home: back to all games'>
-        <svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-          <path d='M3 11l9-8 9 8' />
-          <path d='M5 9.5V20h14V9.5' />
-        </svg>
+      <Link
+        to='/games'
+        className='fixed left-4 top-4 z-50 inline-flex min-h-11 items-center gap-2 border border-on-strip/50 bg-strip px-4 uppercase text-on-strip transition-colors hover:bg-accent hover:text-on-accent'
+        aria-label='Home: back to all games'
+      >
+        <Icon name='home' />
         Home
       </Link>
       {me.isError && <p className='p-20 text-center'>{me.error.message}</p>}
       {api && (
         <ErrorBoundary FallbackComponent={GameCrashed}>
-          <Suspense fallback={<p className='grid min-h-dvh place-items-center text-[color:var(--casino-muted)]'>Loading {game.name}…</p>}>
+          <Suspense fallback={<p className='grid min-h-dvh place-items-center uppercase text-fg-muted'>Loading {game.name}…</p>}>
             <Component api={api} />
           </Suspense>
         </ErrorBoundary>

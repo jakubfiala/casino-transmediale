@@ -6,12 +6,25 @@
   <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)" />
   <meta name="description" content="Win big. Get rich." />
-  <link rel="icon" href="/favicon.ico" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/logo192.png" />
+  <link rel="icon" type="image/png" href="/favicon-96x96.png?v=20261229" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229" />
+  <link rel="shortcut icon" href="/favicon.ico?v=20261229" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229" />
+  <link rel="manifest" href="/site.webmanifest?v=20261229" />
   <meta name="apple-mobile-web-app-title" content="Casino Transmediale" />
   <script src="/theme-init.js"></script>
   <title>Casino Transmediale</title>
+  <!-- Default link preview. docker/frontend/entrypoint.sh puts in the real site URL (previews need absolute image URLs);
+       on market pages the backend swaps these for the market's own tags. -->
+  <meta property="og:title" content="Casino Transmediale" />
+  <meta property="og:type" content="website" />
+  <meta property="og:description" content="Win big. Get rich." />
+  <meta property="og:image" content="https://site-url.invalid/og/social-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Casino Transmediale" />
+  <meta property="og:site_name" content="Casino Transmediale" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <noscript>You need to enable JavaScript to run SocialPredict.</noscript>

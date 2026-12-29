@@ -57,7 +57,7 @@ npm start
 
 ## Production image
 
-`docker/frontend/Dockerfile` builds the app and serves `build/` with nginx on port 80. At container start, `docker/frontend/entrypoint.sh` writes `env-config.js` from the template and the `DOMAIN_URL`/`API_URL` environment variables, so one image works for any domain. nginx serves `index.html` and `env-config.js` with `no-store`, and the hashed files in `/assets/` with a one-year immutable cache.
+`docker/frontend/Dockerfile` builds the app and serves `build/` with nginx on port 80. At container start, `docker/frontend/entrypoint.sh` writes `env-config.js` from the template and the `DOMAIN_URL`/`API_URL` environment variables, and puts the site URL (`PUBLIC_BASE_URL`, else `DOMAIN_URL`) into the default link-preview tags in `index.html`, so one image works for any domain. nginx serves `index.html` and `env-config.js` with `no-store`, and the hashed files in `/assets/` with a one-year immutable cache.
 
 ## Tech stack
 

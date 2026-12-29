@@ -48,7 +48,8 @@ const GamesApp = () => {
   if (isLoggedIn && changePasswordNeeded) return <Navigate replace to='/changepassword' />;
 
   return (
-    <div className='casino'>
+    // Always the dark terminal, whatever the site theme.
+    <div data-theme='dark' className='min-h-dvh bg-canvas text-fg'>
       {isLoggedIn ? (
         <Routes>
           <Route index element={<GamesHome />} />
