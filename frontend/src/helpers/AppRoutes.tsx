@@ -9,7 +9,6 @@ import Create from '../pages/create/Create';
 import About from '../pages/about/About';
 import Stats from '../pages/stats/Stats';
 import Leaderboard from '../pages/stats/Leaderboard';
-import Home from '../pages/home/Home';
 import MarketDetails from '../pages/marketDetails/MarketDetails';
 import MarketGroupDetails from '../pages/marketGroupDetails/MarketGroupDetails';
 import User from '../pages/user/User';
@@ -142,12 +141,12 @@ const AppRoutes = () => {
       <Route path='/admin/cms' element={renderAdminDashboard({ defaultTab: 'CMS' })} />
       <Route path='/admin' element={renderAdminDashboard()} />
 
-      {/* Home Route */}
+      {/* The markets list ("1) Markets") is the front page. */}
       <Route path='/' element={
         isLoggedIn && mustChangePassword ? (
           <Navigate replace to='/changepassword' />
         ) : (
-          <Home />
+          <Navigate replace to='/markets' />
         )
       } />
 

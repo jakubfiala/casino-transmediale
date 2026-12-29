@@ -1,21 +1,19 @@
 # SocialPredict Frontend Design Brief
 
-Status: **Direction A ("exchange grid") is the shipped design.** The current system is summarised in the next section; §0–§8 below are the original research brief written before the redesign, kept for its evidence (AI-tell research, accessibility checklist, colour maths). Where they disagree with the summary or the code, the summary, `src/styles/tokens.css`, `src/index.css` and the `/style` page win.
-Stack: React 19, TypeScript, Tailwind 3.4, Vite. Fixed constraints: **dark theme is the default**, light theme is a full peer, and the "SP" mark and its **pink** stay.
+Status: **The terminal theme is the shipped design.** It restyles Direction A ("exchange grid") without changing its layouts. The current system is summarised in the next section. §0–§8 below are the original research brief, kept for its evidence (AI-tell research, accessibility checklist, colour maths). Where they disagree with the summary or the code, the summary, `src/styles/tokens.css`, `src/index.css` and the `/style` page win.
+Stack: React 19, TypeScript, Tailwind 3.4, Vite. Dark is the default theme and light is a full peer; both are terminal themes.
 
-## Current system (Direction A)
+## Current system (terminal theme)
 
-Chosen from two mockup directions: A's type held up better, and B's font read as generic. The look is modern trading-app (Polymarket/Kalshi-like) without copying either.
+The look is a blue-screen trading terminal: black, with Bloomberg-style habits (solid header strips, numbered nav, dense rows). It combines the "clock hall" mockup direction with the BSOD adaptation.
 
-- **Type.** Onest Variable for everything; IBM Plex Mono only for usernames, config keys and formulas. Headings are bold with tight tracking (`-0.02em`); page titles 28/32px, section titles 18–22px. Every live number uses `tabular-nums`.
-- **Radius.** Rounder than v1 on purpose: panels and cards 20–24px (`rounded-2xl`/`rounded-3xl`), buttons 10–14px (`rounded-lg`/`rounded-xl`), inputs 10px, chips 6px, avatars, pills and segmented controls fully round. No shadows on resting surfaces; elevation comes from `surface-1..3` steps and a 1px `border-subtle`.
-- **Shell.** A top bar (logo, search with `/` shortcut, Markets/Stats/About, balance chip, account menu) and, on phones, a bottom tab bar. The v1 sidebar and rail are gone. Tablets reach Stats/About through the account menu.
-- **Markets.** Topic tabs, status tabs and sort; a featured carousel (pins, or the five most traded) next to "Biggest movers" and "Closing soon" rails; a card grid with chance gauges, sparklines and one-tap Yes/No buttons that deep-link to a preselected ticket (`?side=`, `?answer=`).
-- **Market detail.** Header with topic tile, chips and meta; a big chance number over the chart; a sticky ticket rail at ≥1024px (a bottom trade bar plus sheet below that); related markets from the same topic.
-- **Outcome colours.** Yes is teal/cyan, No is orange, pink is never an outcome. Soft buttons use 15% tints, solid on hover. Outcome labels are shown without emoji, and bare YES/NO are shown as Yes/No.
-- **Topic tiles.** A tinted square with a glyph per topic; the hue comes from the admin's tag `colorKey`, then a keyword match, then a hash. Neutral (slate) tiles use semantic tokens, because Tailwind's neutral ramps are theme-remapped.
-- **Focus.** A 2px accent outline everywhere. Text inputs draw a 1px accent ring plus an accent border (also on `:focus-within`, because date inputs move focus into their shadow root), and the trade zone swaps accent for `fg`.
-- **Data pacing.** Per-market preview fetches (sparklines, movers) go through `api/backgroundFetch.js` (2 in flight, backs off on 429) so the production limit of 1 req/s with a burst of 10 is not exceeded.
+- **Type.** IBM VGA 8x16 (`font-sans`, `font-mono`) is the reading face everywhere. IBM VGA 2x (`font-wide`) is used for page and section titles, set in caps. IBM BIOS (`font-num`) is used for big figures (`text-num-hero`, `text-num-lg`, `.num-face`, the balance and the ring). All three are bitmap faces from the Ultimate Oldschool PC Font Pack (CC BY-SA 4.0, `src/assets/fonts`). Gothic (`font-gothic`, Trattatello with cursive fallbacks) is an accent only. It is used for labels (`.eyebrow`, `.field-label`, `.label-gothic`) and for the question title on a market's own page. Usernames and the wordmark are never gothic: they use the reading face in caps (`.username`). Bitmap faces have one weight, so `font-synthesis: none` stops faked bold; hierarchy comes from size and colour. The type scale starts at 13px because the 8x16 faces blur below that.
+- **Colour.** Dark: black canvas, blue-black surfaces, blue rules, white text. Light: paper canvas, white surfaces, navy text. Both use a solid blue strip (`bg-strip`/`text-on-strip`) for the top bar and panel headers, and yellow (`accent`) for active nav, primary actions and focus. Gothic labels use `text-label` (yellow on dark, blue on paper). Yes is cyan and No is magenta in text, charts and chips.
+- **Shape.** Everything is square: the radius scale, `rounded-full` included, is 0. Spinners and the oval keys are the exceptions. Overlays get a hard offset shadow, not a blur.
+- **Ray ring.** `RayRing` replaces the semicircle gauge. It is 100 rays lit up to the chance, with a dithered edge, a red hand at the current value, a halftone pie and a north mark. Its sizes: cards and rails (`ChanceGauge`), the featured carousel (with a 0/25/50/75 scale), and the chance block on a market page.
+- **Oval keys.** Yes/No actions are oval keys with a pressed edge (`.key-yes`, `.key-no`; `.btn-yes`/`.btn-no` map to them). On dark, Yes is white with blue ink and No is blue with white ink; paper reverses them. In the ticket the chosen key gets a yellow ring and the other dims.
+- **Shell.** The top bar is the blue strip: the wordmark on the left ("Casino T." under 400px), search, numbered links ("1) Markets"), then balance (◘ plus a BIOS figure), alerts and the emoji avatar on the right. Phones keep the bottom tab bar.
+- **Unchanged from Direction A.** Layouts, routes, topic tabs, featured carousel and rails, card grid, sticky ticket, outcome-label rules, focus rules and data pacing (`api/backgroundFetch.js`). The `/games` kiosk keeps its own styles.
 
 ## 0. Design stance (read this first)
 

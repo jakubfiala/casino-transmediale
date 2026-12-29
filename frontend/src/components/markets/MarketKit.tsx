@@ -7,6 +7,7 @@ import { backgroundJson } from '../../api/backgroundFetch';
 import { queryKeys } from '../../api/queryKeys';
 import { normalizeProbabilityChanges } from '../../pages/markets/discovery';
 import { TOPIC_TILE_CLASS } from './topics';
+import RayRing from './RayRing';
 import type { RefObject } from 'react';
 import type { QueryFunctionContext, UseQueryResult } from '@tanstack/react-query';
 import type { LabelSource } from '../../utils/labelMapping';
@@ -33,29 +34,18 @@ export const TopicTile = ({ topic, size = 40, className = '' }: { topic: Pick<To
   </span>
 );
 
-// Semicircle gauge; the number sits on the arc's baseline and the label below it.
-export const ChanceGauge = ({ p, label = 'chance' }: { p: number; label?: string }) => {
-  const len = Math.PI * 26;
-  const tone = p >= 0.5 ? 'rgb(var(--yes))' : 'rgb(var(--no))';
-  return (
-    <div className='relative h-[52px] w-16 shrink-0' role='img' aria-label={`${pct(p)} ${label}`}>
-      <svg viewBox='0 0 64 34' className='absolute inset-x-0 top-0 h-[34px] w-16' aria-hidden='true'>
-        <path d='M6 31a26 26 0 0 1 52 0' fill='none' style={{ stroke: 'rgb(var(--surface-3))' }} strokeWidth='4.5' strokeLinecap='round' />
-        <path d='M6 31a26 26 0 0 1 52 0' fill='none' style={{ stroke: tone }} strokeWidth='4.5' strokeLinecap='round' strokeDasharray={`${len * p} ${len}`} />
-      </svg>
-      <span className='absolute inset-x-0 top-[19px] text-center text-[15px] font-bold leading-none tabular-nums text-fg' aria-hidden='true'>{pct(p)}</span>
-      <span className='absolute inset-x-0 top-[39px] text-center text-[11px] font-medium leading-none text-fg-muted' aria-hidden='true'>{label}</span>
-    </div>
-  );
-};
+// The ray ring with the chance in its middle; the label is spoken, not drawn, at card size.
+export const ChanceGauge = ({ p, label = 'chance', size = 60 }: { p: number; label?: string; size?: number }) => (
+  <RayRing p={p} size={size} ariaLabel={`${pct(p)} ${label}`} />
+);
 
 export const PointChange = ({ value, suffix = '', className = '' }: { value: number | null | undefined; suffix?: string; className?: string }) => {
   if (value === null || value === undefined || Number.isNaN(value)) return null;
-  if (value === 0) return <span className={`text-[13px] font-semibold tabular-nums text-fg-muted ${className}`}>0{suffix}</span>;
+  if (value === 0) return <span className={`text-caption tabular-nums text-fg-muted ${className}`}>0{suffix}</span>;
   const up = value > 0;
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[13px] font-semibold tabular-nums ${up ? 'text-yes' : 'text-no'} ${className}`}>
-      <Icon name={up ? 'arrowUp' : 'arrowDown'} size={13} strokeWidth={2.5} />
+    <span className={`inline-flex items-center gap-1 text-caption tabular-nums ${up ? 'text-yes' : 'text-no'} ${className}`}>
+      <span aria-hidden='true'>{up ? '▲' : '▼'}</span>
       <span className='sr-only'>{up ? 'up' : 'down'}</span>
       {Math.abs(value)}
       {suffix}
@@ -70,7 +60,8 @@ interface SparklineProps {
   className?: string;
 }
 
-export const Sparkline = ({ history, height = 40, color = 'rgb(var(--yes))', className = '' }: SparklineProps) => {
+// The line is white (or a series colour); the fill is the terminal's blue gradient, as on the big chart.
+export const Sparkline = ({ history, height = 40, color = 'rgb(var(--fg))', className = '' }: SparklineProps) => {
   const id = useId().replace(/:/g, '');
   const d = useMemo(() => {
     if (!history || history.length < 2) return null;
@@ -86,12 +77,12 @@ export const Sparkline = ({ history, height = 40, color = 'rgb(var(--yes))', cla
     <svg viewBox={`0 0 200 ${height}`} preserveAspectRatio='none' className={`w-full ${className}`} style={{ height }} aria-hidden='true'>
       <defs>
         <linearGradient id={id} x1='0' x2='0' y1='0' y2='1'>
-          <stop offset='0%' style={{ stopColor: color, stopOpacity: 0.28 }} />
-          <stop offset='100%' style={{ stopColor: color, stopOpacity: 0 }} />
+          <stop offset='0%' style={{ stopColor: 'rgb(var(--chart))', stopOpacity: 1 }} />
+          <stop offset='100%' style={{ stopColor: 'rgb(var(--chart2))', stopOpacity: 0 }} />
         </linearGradient>
       </defs>
       <path d={d.area} style={{ fill: `url(#${id})` }} />
-      <path d={d.line} fill='none' style={{ stroke: color }} strokeWidth='1.75' vectorEffect='non-scaling-stroke' />
+      <path d={d.line} fill='none' style={{ stroke: color }} strokeWidth='1.5' vectorEffect='non-scaling-stroke' />
     </svg>
   );
 };

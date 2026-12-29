@@ -1,6 +1,4 @@
-@import '@fontsource-variable/onest';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
+@import './styles/fonts.css';
 @import './styles/tokens.css';
 
 @tailwind base;
@@ -9,19 +7,21 @@
 
 @layer base {
   html {
+    /* The whole interface scales with the window, like the mockup: 17px on phones, about 20px on a laptop, 21px at most.
+       Spacing is in rem, so panels, keys and rings grow with the type. */
+    font-size: clamp(1.0625rem, 0.7rem + 0.55vw, 1.3125rem);
     background: rgb(var(--canvas));
     color: rgb(var(--fg));
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 5.75rem;
   }
 
   body {
     @apply bg-canvas text-fg font-sans antialiased;
     margin: 0;
-    font-size: 1rem;
     line-height: 1.5;
-    font-feature-settings: 'kern';
-    text-rendering: optimizeLegibility;
+    /* Bitmap faces have one weight; a faked bold smears the pixels, so hierarchy comes from size and colour. */
+    font-synthesis: none;
   }
 
   h1,
@@ -134,17 +134,34 @@
   .btn-ghost {
     @apply text-fg-secondary hover:bg-surface-2 hover:text-fg;
   }
-  .btn-yes {
-    @apply bg-yes text-on-yes hover:bg-yes-hover;
+  /* Yes/No actions are oval keys with a pressed-down edge. */
+  .btn-yes,
+  .btn-yes-soft,
+  .key-yes {
+    @apply key;
+    background: rgb(var(--key-yes));
+    color: rgb(var(--on-key-yes));
+    box-shadow: 0 0.22em 0 rgb(var(--key-yes-edge));
   }
-  .btn-no {
-    @apply bg-no text-on-no hover:bg-no-hover;
+  .btn-no,
+  .btn-no-soft,
+  .key-no {
+    @apply key;
+    background: rgb(var(--key-no));
+    color: rgb(var(--on-key-no));
+    box-shadow: 0 0.22em 0 rgb(var(--key-no-edge)), inset 0 0 0 1px rgb(var(--key-yes) / 0.35);
   }
-  .btn-yes-soft {
-    @apply bg-yes/15 text-yes hover:bg-yes hover:text-on-yes;
+  .key {
+    border-radius: 50%;
+    text-transform: uppercase;
+    transition: transform 80ms, box-shadow 80ms, filter 120ms;
   }
-  .btn-no-soft {
-    @apply bg-no/15 text-no hover:bg-no hover:text-on-no;
+  .key:hover {
+    filter: brightness(1.12);
+  }
+  .key:active {
+    transform: translateY(0.18em);
+    box-shadow: none;
   }
   .btn-danger {
     @apply border border-no/60 text-no hover:bg-no-subtle;
@@ -160,7 +177,9 @@
 
   /* Form fields */
   .field-label {
-    @apply mb-1.5 block text-body-sm font-medium text-fg;
+    @apply mb-1.5 block font-gothic text-label;
+    font-size: 1.3125rem;
+    line-height: 1.1;
   }
   .field-hint {
     @apply mt-1.5 text-caption text-fg-muted;
@@ -185,19 +204,40 @@
 
   /* Text roles */
   .page-title {
-    @apply text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-fg sm:text-[2rem];
+    @apply font-wide text-[1.625rem] uppercase leading-tight text-fg sm:text-[2rem];
   }
   .section-title {
-    @apply text-[1.125rem] font-bold tracking-[-0.01em] text-fg;
+    @apply font-wide text-[1.125rem] uppercase tracking-[0.04em] text-fg;
   }
-  .eyebrow {
-    @apply text-caption font-medium text-fg-muted;
+  /* Gothic labels: Trattatello runs small, so it is set about half again larger than the text it labels. */
+  .eyebrow,
+  .label-gothic {
+    @apply font-gothic text-label;
+    font-size: 1.3125rem;
+    line-height: 1.1;
+  }
+  /* A solid header strip across the top of a panel, like a terminal window title. */
+  .strip {
+    @apply flex items-baseline justify-between gap-3 bg-strip px-3 py-1 text-body-sm uppercase text-on-strip;
+  }
+  .strip > :not(:first-child) {
+    opacity: 0.8;
+  }
+  /* People's names, in the plain terminal face. */
+  .username {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
   .link {
     @apply text-accent-fg underline decoration-accent-fg/40 underline-offset-2 hover:decoration-accent-fg;
   }
   .num {
     font-variant-numeric: tabular-nums;
+  }
+  .text-num-hero,
+  .text-num-lg,
+  .num-face {
+    @apply font-num;
   }
 
   /* Status chips: always text + color, never color alone */
@@ -267,6 +307,33 @@
   }
 }
 
+/* The message-line ticker: moves left by one copy's width, then repeats; holds still under the pointer or keyboard focus. */
+.market-ticker-track {
+  animation: market-ticker 60s linear infinite;
+}
+.market-ticker:hover .market-ticker-track,
+.market-ticker:focus-within .market-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes market-ticker {
+  to { transform: translateX(-50%); }
+}
+
+/* Table headers are gothic labels, as in the mockup. Important, because each table sets its own header utilities. */
+thead th {
+  font-family: Trattatello, 'Apple Chancery', 'Snell Roundhand', cursive !important;
+  font-size: 1.25rem !important;
+  line-height: 1.2 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: rgb(var(--label)) !important;
+}
+
+/* Pills and avatars go square with everything else; spinners keep their circle. */
+.animate-spin.rounded-full {
+  border-radius: 9999px;
+}
+
 /* Legacy `focus:outline-none` utilities must not remove the keyboard focus ring. */
 .focus\:outline-none:focus-visible,
 .outline-none:focus-visible {
@@ -298,76 +365,6 @@
 @keyframes sp-rise {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-/* Home "stonks" banner: deliberately tacky cyber-trading decoration. Always dark, whatever the theme.
-   --stonks-accent is the one colour to change to recolour it. */
-.stonks-banner {
-  --stonks-accent: 0 170 255;
-  --stonks-down: 255 51 102;
-  background: radial-gradient(ellipse at 50% 120%, rgb(var(--stonks-accent) / 0.22), transparent 60%), #02050c;
-}
-.stonks-flat-grid {
-  background-image:
-    linear-gradient(rgb(var(--stonks-accent) / 0.5) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--stonks-accent) / 0.5) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
-  animation: stonks-pulse 4s ease-in-out infinite;
-}
-@keyframes stonks-pulse {
-  0%, 100% { opacity: 0.18; }
-  50% { opacity: 0.45; }
-}
-.stonks-cell {
-  background: rgb(var(--stonks-accent) / 0.55);
-  box-shadow: 0 0 18px rgb(var(--stonks-accent) / 0.8);
-  opacity: 0;
-  animation: stonks-cell 5s ease-in-out infinite;
-}
-@keyframes stonks-cell {
-  0%, 60%, 100% { opacity: 0; }
-  70% { opacity: 1; }
-}
-.stonks-grid {
-  /* A neon floor receding to the horizon. */
-  background-image:
-    linear-gradient(rgb(var(--stonks-accent) / 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(var(--stonks-accent) / 0.35) 1px, transparent 1px);
-  background-size: 48px 48px;
-  transform: perspective(320px) rotateX(62deg);
-  transform-origin: 50% 100%;
-  mask-image: linear-gradient(to top, black 10%, transparent 75%);
-  animation: stonks-grid 1.6s linear infinite;
-}
-@keyframes stonks-grid {
-  to { background-position: 0 48px; }
-}
-.stonks-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 6px rgb(var(--stonks-accent)));
-  animation: stonks-draw 7s ease-in-out infinite;
-}
-@keyframes stonks-draw {
-  0% { stroke-dashoffset: 1; opacity: 1; }
-  70% { stroke-dashoffset: 0; opacity: 1; }
-  90%, 100% { stroke-dashoffset: 0; opacity: 0; }
-}
-.stonks-title {
-  text-shadow: 0 0 12px rgb(var(--stonks-accent) / 0.75), 0 0 32px rgb(var(--stonks-accent) / 0.35);
-  animation: stonks-flicker 6s steps(1) infinite;
-}
-@keyframes stonks-flicker {
-  0%, 92%, 100% { transform: none; text-shadow: 0 0 12px rgb(var(--stonks-accent) / 0.75), 0 0 32px rgb(var(--stonks-accent) / 0.35); }
-  93% { transform: translateX(2px) skewX(-6deg); text-shadow: -3px 0 rgb(var(--stonks-down)), 3px 0 rgb(170 90 255); }
-  95% { transform: translateX(-2px); text-shadow: 3px 0 rgb(var(--stonks-down)), -3px 0 rgb(170 90 255); }
-}
-.stonks-ticker {
-  animation: stonks-ticker 40s linear infinite;
-}
-@keyframes stonks-ticker {
-  to { transform: translateX(-50%); }
 }
 
 /* CMS pages (home, about) are admin-authored HTML that may still carry the legacy utility classes.

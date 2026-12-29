@@ -101,7 +101,7 @@ export const ProfileHeader = ({ userData, eyebrow, actions }: { userData: Profil
           <Avatar emoji={userData?.personalEmoji} name={userData?.displayname} size={72} />
           <div className='min-w-0'>
             {eyebrow && <p className='eyebrow mb-1'>{eyebrow}</p>}
-            <h1 className='page-title wrap-anywhere'>{userData?.displayname}</h1>
+            <h1 className='username text-[1.75rem] leading-tight text-fg wrap-anywhere sm:text-[2.25rem]'>{userData?.displayname}</h1>
             <p className='mt-0.5 flex flex-wrap items-center gap-x-2 text-body-sm text-fg-muted empty:hidden'>
               {String(userData?.usertype || '').toUpperCase() === 'MODERATOR' && <span className={CHIP_CLASS.info}>Moderator</span>}
               {String(userData?.usertype || '').toUpperCase() === 'ADMIN' && <span className={CHIP_CLASS.accent || CHIP_CLASS.info}>Admin</span>}

@@ -6,6 +6,7 @@ import ProbabilityChart, { SERIES } from '../charts/ProbabilityChart';
 import { formatNumber, formatRelative } from '../../utils/format';
 import { PointChange, TopicTile, changeOver, historyQuery, noText, pct, useHistories, yesText } from './MarketKit';
 import { cardFromRow, useGroupCard } from './useMarketFeed';
+import RayRing from './RayRing';
 import { isOpen } from './MarketCard';
 import useMediaQuery from '../../hooks/useMediaQuery';
 import type { ReactNode } from 'react';
@@ -77,32 +78,37 @@ const Slide = ({ card }: { card: MarketCard }) => {
           </ul>
         ) : (
           <div>
-            <p className='flex flex-wrap items-baseline gap-x-3 gap-y-1'>
-              <span className='text-[3.5rem] font-bold leading-none tracking-[-0.03em] tabular-nums text-fg'>{pct(p)}</span>
-              <span className='text-body font-medium text-fg-secondary'>chance</span>
-              {delta !== null && <PointChange value={delta} suffix={Math.abs(delta) === 1 ? ' pt this week' : ' pts this week'} className='text-body-sm' />}
-            </p>
+            <div className='mx-auto w-full max-w-[12.5rem] sm:max-w-[17rem]'>
+              <RayRing
+                p={p}
+                scale
+                valueScale={1.35}
+                label='chance'
+                sub={delta !== null ? `${delta > 0 ? '+' : ''}${delta} this week` : undefined}
+                ariaLabel={`${pct(p)} chance${delta !== null ? `, ${delta > 0 ? 'up' : 'down'} ${Math.abs(delta)} points this week` : ''}`}
+              />
+            </div>
             {open && (
-              <div className='mt-6 grid grid-cols-2 gap-3'>
-                <Link to={`${card.href}?side=yes`} className='inline-flex h-12 min-w-0 items-center justify-center gap-1 rounded-lg bg-yes px-3 text-[0.9375rem] font-semibold text-on-yes transition-colors hover:bg-yes-hover'>
-                  <span className='truncate'>Buy {yesText(card.market)}</span>
-                  <span className='shrink-0'>· {pct(p)}</span>
-                  <span className='sr-only'> on {card.title}</span>
+              <div className='mt-5 grid grid-cols-2 gap-3'>
+                <Link to={`${card.href}?side=yes`} className='key-yes mb-[0.25em] flex min-h-[4rem] min-w-0 flex-col items-center justify-center px-4 py-2 text-body-sm'>
+                  <span className='max-w-full truncate'>{yesText(card.market)}</span>
+                  <span className='font-num text-[1.375rem] leading-none'>{pct(p)}</span>
+                  <span className='sr-only'> buy on {card.title}</span>
                 </Link>
-                <Link to={`${card.href}?side=no`} className='inline-flex h-12 min-w-0 items-center justify-center gap-1 rounded-lg bg-no px-3 text-[0.9375rem] font-semibold text-on-no transition-colors hover:bg-no-hover'>
-                  <span className='truncate'>Buy {noText(card.market)}</span>
-                  <span className='shrink-0'>· {pct(1 - p)}</span>
-                  <span className='sr-only'> on {card.title}</span>
+                <Link to={`${card.href}?side=no`} className='key-no mb-[0.25em] flex min-h-[4rem] min-w-0 flex-col items-center justify-center px-4 py-2 text-body-sm'>
+                  <span className='max-w-full truncate'>{noText(card.market)}</span>
+                  <span className='font-num text-[1.375rem] leading-none'>{pct(1 - p)}</span>
+                  <span className='sr-only'> buy on {card.title}</span>
                 </Link>
               </div>
             )}
           </div>
         )}
-        <dl className='flex gap-6 pt-6 text-caption'>
-          <div><dt className='text-fg-muted'>Volume</dt><dd className='mt-0.5 font-semibold tabular text-fg'>{formatNumber(card.volume, { compact: true })} credits</dd></div>
-          <div><dt className='text-fg-muted'>Traders</dt><dd className='mt-0.5 font-semibold tabular text-fg'>{formatNumber(card.traders)}</dd></div>
+        <dl className='flex flex-wrap gap-x-6 gap-y-1 pt-5 text-body-sm'>
+          <div className='flex items-baseline gap-2'><dt className='label-gothic'>Volume</dt><dd className='tabular text-fg'>{formatNumber(card.volume, { compact: true })}</dd></div>
+          <div className='flex items-baseline gap-2'><dt className='label-gothic'>Traders</dt><dd className='tabular text-fg'>{formatNumber(card.traders)}</dd></div>
           {card.commentCount ? (
-            <div><dt className='text-fg-muted'>Comments</dt><dd className='mt-0.5 font-semibold tabular text-fg'>{formatNumber(card.commentCount)}</dd></div>
+            <div className='flex items-baseline gap-2'><dt className='label-gothic'>Comments</dt><dd className='tabular text-fg'>{formatNumber(card.commentCount)}</dd></div>
           ) : null}
         </dl>
       </div>
@@ -128,21 +134,17 @@ export const FeaturedHero = ({ cards, label = 'Featured' }: { cards: MarketCard[
   const prev = cards[(i - 1 + cards.length) % cards.length];
   const next = cards[(i + 1) % cards.length];
   return (
-    <section aria-roledescription='carousel' aria-label={label} className='flex min-w-0 flex-col gap-5 rounded-3xl border border-border-subtle bg-surface-1 p-5 sm:p-7'>
-      <div className='flex items-start gap-4'>
-        <TopicTile topic={card.topic} size={52} />
-        <div className='min-w-0 flex-1'>
-          <p className='text-caption font-medium text-fg-muted wrap-anywhere'>
-            {label} · {card.topic.label}
-            {card.closes && !card.market.isResolved ? ` · closes ${formatRelative(card.closes)}` : ''}
-          </p>
-          <h2 className='mt-0.5 line-clamp-3'>
-            <Link to={card.href} title={card.title} className='text-[1.375rem] font-bold leading-tight tracking-[-0.015em] text-fg hover:underline sm:text-[1.625rem]'>
-              {card.title}
-            </Link>
-          </h2>
-        </div>
-      </div>
+    <section aria-roledescription='carousel' aria-label={label} className='flex min-w-0 flex-col border border-border-subtle bg-surface-1'>
+      <p className='strip'>
+        <span className='min-w-0 truncate'>{label} · {card.topic.label}</span>
+        {card.closes && !card.market.isResolved ? <span className='shrink-0'>closes {formatRelative(card.closes)}</span> : null}
+      </p>
+      <div className='flex flex-1 flex-col gap-5 p-5 sm:p-7'>
+      <h2 className='line-clamp-4 max-w-[38rem]'>
+        <Link to={card.href} title={card.title} className='text-[1.5rem] leading-[1.2] text-fg [text-wrap:balance] hover:underline sm:text-[1.875rem]'>
+          {card.title}
+        </Link>
+      </h2>
       <div aria-live='polite' className='flex flex-1 flex-col'>
         <Slide key={card.key} card={card} />
       </div>
@@ -154,7 +156,7 @@ export const FeaturedHero = ({ cards, label = 'Featured' }: { cards: MarketCard[
             <span className='hidden max-w-[14rem] truncate sm:inline'>{prev.title}</span>
           </button>
           <div className='flex gap-1.5' aria-hidden='true'>
-            {cards.map((c, k) => <span key={c.key} className={`h-1.5 rounded-full transition-all duration-base ${k === i ? 'w-5 bg-fg' : 'w-1.5 bg-border-strong'}`} />)}
+            {cards.map((c, k) => <span key={c.key} className={`h-2 transition-all duration-base ${k === i ? 'w-6 bg-accent' : 'w-2 bg-border-strong'}`} />)}
           </div>
           <button type='button' onClick={() => setIndex(i + 1)} className='inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-md text-body-sm font-medium text-fg-secondary hover:text-fg'>
             <span className='sr-only'>Next featured market: </span>
@@ -163,28 +165,28 @@ export const FeaturedHero = ({ cards, label = 'Featured' }: { cards: MarketCard[
           </button>
         </div>
       )}
+      </div>
     </section>
   );
 };
 
 export const RailList = ({ title, icon, rows, empty }: RailListProps) => (
-  <section className='rounded-3xl border border-border-subtle bg-surface-1 p-5'>
-    <h2 className='mb-2 flex items-center gap-2 text-[1.0625rem] font-bold text-fg'>
-      <Icon name={icon} size={18} className='text-accent-fg' />
-      {title}
+  <section className='border border-border-subtle bg-surface-1'>
+    <h2 className='strip'>
+      <span className='inline-flex items-center gap-2'><Icon name={icon} size={16} />{title}</span>
     </h2>
     {rows.length === 0 ? (
-      <p className='py-3 text-body-sm text-fg-muted'>{empty}</p>
+      <p className='px-5 py-4 text-body-sm text-fg-muted'>{empty}</p>
     ) : (
-      <ol>
+      <ol className='px-3 py-2'>
         {rows.map(({ card, value, delta }, k) => (
           <li key={card.key}>
-            <Link to={card.href} className='-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-2'>
-              <span className='w-4 text-caption font-semibold tabular-nums text-fg-muted'>{k + 1}</span>
-              <TopicTile topic={card.topic} size={32} />
-              <span className='line-clamp-2 min-w-0 flex-1 text-body-sm font-medium leading-snug text-fg'>{card.title}</span>
+            <Link to={card.href} className='flex items-center gap-3 px-2 py-2 hover:bg-surface-2'>
+              <span className='w-4 text-caption tabular-nums text-fg-muted'>{k + 1}</span>
+              {card.kind === 'binary' ? <RayRing p={card.p} size={44} /> : <TopicTile topic={card.topic} size={36} />}
+              <span className='line-clamp-2 min-w-0 flex-1 text-body-sm leading-snug text-fg'>{card.title}</span>
               <span className='flex flex-col items-end'>
-                <span className='text-[0.9375rem] font-bold tabular-nums text-fg'>{value}</span>
+                {value !== '' && <span className='font-gothic text-[1.25rem] leading-none text-label'>{value}</span>}
                 {delta !== undefined && <PointChange value={delta} />}
               </span>
             </Link>
@@ -205,7 +207,7 @@ export const useMovers = (cards: MarketCard[], limit = 4) => {
   const histories = useHistories(candidates.map((c) => c.marketId!));
   return useMemo(
     () => candidates
-      .map((card) => ({ card, value: pct(card.p), delta: changeOver(histories[card.marketId!]) }))
+      .map((card) => ({ card, value: '', delta: changeOver(histories[card.marketId!]) }))
       .filter((r) => r.delta !== null && r.delta !== 0)
       .sort((a, b) => Math.abs(b.delta!) - Math.abs(a.delta!))
       .slice(0, limit),

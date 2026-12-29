@@ -44,7 +44,7 @@ function MarketGroupDetails() {
           <span className={CHIP_CLASS.neutral}>Multiple choice</span>
           <span className={CHIP_CLASS.neutral}>{status.charAt(0).toUpperCase() + status.slice(1)}</span>
         </div>
-        <h1 className='page-title wrap-anywhere'>{group.questionTitle}</h1>
+        <h1 className='font-gothic text-[2.125rem] leading-[1.08] text-fg wrap-anywhere sm:text-[2.75rem]'>{group.questionTitle}</h1>
         {group.description && <p className='max-w-prose whitespace-pre-wrap text-body text-fg-secondary'>{group.description}</p>}
         <p className='text-body-sm text-fg-muted'>
           Created by{' '}

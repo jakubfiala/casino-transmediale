@@ -105,7 +105,8 @@ const MarketAbout = ({ description = '', amendments = [], canAmend, token, marke
 
   return (
     <section aria-labelledby='about-heading' className='space-y-4'>
-      <h2 id='about-heading' className='section-title'>
+      {/* Bleeds to the panel's edges (both parents pad p-5 sm:p-6) to make the header strip. */}
+      <h2 id='about-heading' className='strip -mx-5 -mt-5 sm:-mx-6 sm:-mt-6'>
         Resolution criteria
       </h2>
       {text ? (

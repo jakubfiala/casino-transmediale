@@ -38,10 +38,8 @@ interface InlineAlertProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
 }
 
-const TONE = {
-  YES: { on: 'border-yes bg-yes text-on-yes', off: 'border-transparent bg-yes/10 text-yes hover:bg-yes/20' },
-  NO: { on: 'border-no bg-no text-on-no', off: 'border-transparent bg-no/10 text-no hover:bg-no/20' },
-};
+// Oval keys; the chosen one gets a yellow ring and the other dims.
+const KEY = { YES: 'key-yes', NO: 'key-no' };
 
 // Yes/No choice as native radios: arrow keys, labels and screen readers work without extra code.
 export const OutcomePicker = ({ legend = 'Outcome', hideLegend = false, value, onChange, yesLabel, noLabel, probability, disabledOutcomes = [], extra = {} }: OutcomePickerProps) => {
@@ -60,12 +58,12 @@ export const OutcomePicker = ({ legend = 'Outcome', hideLegend = false, value, o
           return (
             <label
               key={o.value}
-              className={`relative flex min-h-[3.5rem] min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border px-3 py-2 text-center transition-colors duration-fast has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg
-                ${checked ? TONE[o.value].on : TONE[o.value].off} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
+              className={`relative mb-[0.25em] flex min-h-[4rem] min-w-0 cursor-pointer flex-col items-center justify-center px-4 py-2 text-center has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-fg
+                ${KEY[o.value]} ${checked ? 'outline outline-[3px] outline-offset-[3px] outline-accent' : value ? 'opacity-50' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
             >
               <input type='radio' name={name} value={o.value} checked={checked} disabled={disabled} onChange={() => onChange(o.value)} className='sr-only' />
-              <span className='max-w-full truncate text-[0.9375rem] font-semibold'>{o.label}</span>
-              {o.p != null && <span className='text-caption font-semibold tabular-nums'>{formatProbability(o.p)}</span>}
+              <span className='max-w-full truncate text-body-sm'>{o.label}</span>
+              {o.p != null && <span className='font-num text-[1.25rem] leading-none'>{formatProbability(o.p)}</span>}
               {extra[o.value] && <span className='text-caption'>{extra[o.value]}</span>}
             </label>
           );
@@ -80,14 +78,15 @@ export const AmountField = ({ label = 'Amount', value, onChange, max, disabled, 
   const inputId = id || autoId;
   const hintId = `${inputId}-hint`;
   const current = Number(value) || 0;
-  const chip = 'flex-1 rounded-lg border border-border-subtle py-1.5 text-caption font-semibold tabular-nums text-fg-secondary transition-colors hover:border-border-strong hover:text-fg disabled:opacity-50';
+  const chip = 'flex-1 border border-accent-fg py-1.5 text-body-sm tabular-nums text-accent-fg transition-colors hover:bg-accent hover:text-on-accent disabled:opacity-50';
   return (
     <div>
       <label htmlFor={inputId} className='field-label flex items-center justify-between'>
-        {label} <span className='font-normal text-fg-muted'>credits</span>
+        {label} <span className='font-sans text-body-sm text-fg-muted'>credits</span>
       </label>
-      <div className='flex items-center gap-2 rounded-xl border border-border-subtle bg-surface-2 px-4 transition-colors focus-within:border-fg focus-within:shadow-[0_0_0_1px_rgb(var(--fg))]'>
-        <Coin />
+      {/* The amount sits in the yellow field, like the mockup's ticket. */}
+      <div className='flex items-center gap-2 bg-accent px-4 text-on-accent transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-fg'>
+        <Coin className='!text-on-accent' />
         <input
           id={inputId}
           type='number'
@@ -99,7 +98,7 @@ export const AmountField = ({ label = 'Amount', value, onChange, max, disabled, 
           onChange={onChange}
           disabled={disabled}
           aria-describedby={hint ? hintId : undefined}
-          className='h-14 w-full min-w-0 appearance-none bg-transparent text-right text-[1.75rem] font-bold tabular-nums text-fg input-bare [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+          className='h-14 w-full min-w-0 appearance-none bg-transparent text-right font-num text-[2rem] text-on-accent input-bare [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
         />
       </div>
       {quickAdds.length > 0 && (
@@ -134,8 +133,8 @@ export const AmountField = ({ label = 'Amount', value, onChange, max, disabled, 
 
 export const SummaryRow = ({ label, children, strong = false }: { label: ReactNode; children?: ReactNode; strong?: boolean }) => (
   <div className='flex items-baseline justify-between gap-3'>
-    <dt className='text-fg-muted'>{label}</dt>
-    <dd className={`tabular text-right ${strong ? 'font-semibold text-fg' : 'text-fg-secondary'}`}>{children}</dd>
+    <dt className='label-gothic'>{label}</dt>
+    <dd className={`tabular text-right ${strong ? 'font-num text-num-lg text-fg' : 'text-body text-fg-secondary'}`}>{children}</dd>
   </div>
 );
 

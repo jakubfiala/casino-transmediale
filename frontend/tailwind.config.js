@@ -25,6 +25,11 @@ const semantic = {
   warning: { DEFAULT: token('warning'), subtle: token('warning-subtle') },
   info: { DEFAULT: token('info'), subtle: token('info-subtle') },
   series: { 1: token('series-1'), 2: token('series-2'), 3: token('series-3'), 4: token('series-4') },
+  strip: token('strip'),
+  'on-strip': token('on-strip'),
+  msg: token('msg'),
+  'on-msg': token('on-msg'),
+  label: token('label'),
 };
 
 // Legacy names still referenced across the app, pointed at the new tokens.
@@ -116,29 +121,37 @@ export default {
     backgroundColor: { ...base, ...withNeutrals(hueRamp('b')) },
     extend: {
       fontFamily: {
-        sans: ['"Onest Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        // Bitmap fonts from the Ultimate Oldschool PC Font Pack (src/assets/fonts), gothic from the system.
+        sans: ['"PC VGA"', '"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        mono: ['"PC VGA"', '"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        wide: ['"PC VGA Wide"', '"PC VGA"', 'ui-monospace', 'monospace'],
+        num: ['"PC BIOS"', '"PC VGA"', 'ui-monospace', 'monospace'],
+        gothic: ['Trattatello', '"Apple Chancery"', '"Snell Roundhand"', 'cursive'],
       },
       fontSize: {
-        micro: ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.01em' }],
-        caption: ['0.8125rem', { lineHeight: '1.125rem', letterSpacing: '0.005em' }],
-        'body-sm': ['0.875rem', { lineHeight: '1.25rem' }],
+        // The 8x16 bitmap faces read best at 16px and up, so the small steps sit higher than usual.
+        micro: ['0.8125rem', { lineHeight: '1.125rem' }],
+        caption: ['0.875rem', { lineHeight: '1.25rem' }],
+        'body-sm': ['0.9375rem', { lineHeight: '1.375rem' }],
         body: ['1rem', { lineHeight: '1.5rem' }],
-        'title-sm': ['1.0625rem', { lineHeight: '1.5rem' }],
-        'num-lg': ['1.25rem', { lineHeight: '1.5rem', letterSpacing: '-0.01em' }],
-        h2: ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '-0.01em' }],
-        h1: ['clamp(1.5rem, 1.3rem + 0.9vw, 1.875rem)', { lineHeight: '1.2', letterSpacing: '-0.015em' }],
-        'num-hero': ['clamp(2.25rem, 1.6rem + 2.4vw, 3rem)', { lineHeight: '1', letterSpacing: '-0.02em' }],
+        'title-sm': ['1.125rem', { lineHeight: '1.5rem' }],
+        'num-lg': ['1.375rem', { lineHeight: '1.5rem' }],
+        h2: ['1.5rem', { lineHeight: '1.875rem' }],
+        h1: ['clamp(1.75rem, 1.5rem + 0.9vw, 2.125rem)', { lineHeight: '1.2' }],
+        'num-hero': ['clamp(2.5rem, 1.8rem + 2.4vw, 3.5rem)', { lineHeight: '1' }],
       },
       borderRadius: {
-        xs: '4px',
-        sm: '6px',
-        md: '10px',
-        lg: '14px',
-        xl: '18px',
-        '2xl': '20px',
-        '3xl': '24px',
-        badge: '6px',
+        // Square terminal panels; only avatars, dots and the oval keys stay round.
+        DEFAULT: '0',
+        xs: '0',
+        sm: '0',
+        md: '0',
+        lg: '0',
+        xl: '0',
+        '2xl': '0',
+        '3xl': '0',
+        badge: '0',
+        full: '0',
       },
       boxShadow: {
         overlay: 'var(--shadow-overlay)',

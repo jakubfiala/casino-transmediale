@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { CHIP_CLASS, statusFor } from '../ui/Market';
 import { formatNumber, formatRelative } from '../../utils/format';
 import { summarizeGroupedResolutions } from '../../helpers/marketGroups';
-import { ChanceGauge, Sparkline, TopicTile, changeOver, noText, pct, useHistories, useInView, yesText } from './MarketKit';
+import { ChanceGauge, Sparkline, changeOver, noText, pct, useHistories, useInView, yesText } from './MarketKit';
 import { useGroupCard } from './useMarketFeed';
 import Icon from '../ui/Icon';
 import type { ReactNode } from 'react';
@@ -19,7 +19,7 @@ interface TradeButtonProps {
   compact?: boolean;
 }
 
-const CARD = 'min-w-0 group/card relative flex min-h-[13rem] flex-col rounded-2xl border border-border-subtle bg-surface-1 p-4 transition-[border-color,box-shadow] duration-fast hover:border-border-strong hover:shadow-[0_8px_28px_-14px_rgb(0_0_0/0.45)]';
+const CARD = 'min-w-0 group/card relative flex min-h-[13rem] flex-col rounded-2xl border border-border-subtle bg-surface-1 p-4 transition-[border-color,box-shadow] duration-fast hover:border-border-strong';
 
 export const isOpen = (market: StatusMarket | null | undefined) => statusFor(market).tone === 'open' || statusFor(market).tone === 'warning';
 
@@ -50,9 +50,8 @@ const Foot = ({ card, extra }: { card: FeedCard; extra?: ReactNode }) => (
 );
 
 const Title = ({ card }: { card: FeedCard }) => (
-  <Link to={card.href} className='flex min-w-0 flex-1 items-start gap-3 rounded-sm after:absolute after:inset-0 after:rounded-2xl'>
-    <TopicTile topic={card.topic} size={40} />
-    <h3 className='line-clamp-2 text-[0.9375rem] font-semibold leading-[1.35] text-fg wrap-anywhere group-hover/card:underline group-hover/card:decoration-border-strong group-hover/card:underline-offset-2'>
+  <Link to={card.href} className='flex min-w-0 flex-1 items-start gap-3 after:absolute after:inset-0'>
+    <h3 className='line-clamp-3 text-body leading-[1.3] text-fg wrap-anywhere group-hover/card:underline group-hover/card:decoration-border-strong group-hover/card:underline-offset-2'>
       {card.title}
     </h3>
   </Link>
@@ -63,9 +62,9 @@ const Title = ({ card }: { card: FeedCard }) => (
 const TradeButton = ({ to, tone, children, context, compact = false }: TradeButtonProps) => (
   <Link
     to={to}
-    className={`relative z-[1] inline-flex min-w-0 items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors duration-fast ${
-      compact ? 'h-7 min-w-[2.75rem] px-2.5 text-caption' : 'h-10 px-2 text-body-sm'
-    } ${tone === 'yes' ? 'bg-yes/15 text-yes hover:bg-yes hover:text-on-yes' : 'bg-no/15 text-no hover:bg-no hover:text-on-no'}`}
+    className={`relative z-[1] inline-flex min-w-0 items-center justify-center whitespace-nowrap ${
+      compact ? 'mb-[0.2em] h-7 min-w-[3.25rem] px-2.5 text-caption' : 'mb-[0.25em] h-11 px-3 text-body-sm'
+    } ${tone === 'yes' ? 'key-yes' : 'key-no'}`}
   >
     <span className='min-w-0 truncate'>{children}</span>
     {context && <span className='sr-only'> on {context}</span>}
@@ -91,7 +90,7 @@ const BinaryCard = ({ card, history }: { card: BinaryCardData; history?: ChartPo
         </div>
       ) : (
         <>
-          <div className='mt-2 h-10'>{history && <Sparkline history={history} height={40} color={card.p >= 0.5 ? 'rgb(var(--yes))' : 'rgb(var(--no))'} />}</div>
+          <div className='mt-3 h-12'>{history && <Sparkline history={history} height={48} />}</div>
           {open ? (
             <div className='mt-2 grid grid-cols-2 gap-2'>
               <TradeButton to={`${card.href}?side=yes`} tone='yes' context={card.title}>Buy {yes}</TradeButton>
