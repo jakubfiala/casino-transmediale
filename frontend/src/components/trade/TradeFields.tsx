@@ -78,14 +78,15 @@ export const AmountField = ({ label = 'Amount', value, onChange, max, disabled, 
   const inputId = id || autoId;
   const hintId = `${inputId}-hint`;
   const current = Number(value) || 0;
-  const chip = 'flex-1 rounded-lg border border-border-subtle py-1.5 text-caption font-semibold tabular-nums text-fg-secondary transition-colors hover:border-border-strong hover:text-fg disabled:opacity-50';
+  const chip = 'flex-1 border border-accent-fg py-1.5 text-body-sm tabular-nums text-accent-fg transition-colors hover:bg-accent hover:text-on-accent disabled:opacity-50';
   return (
     <div>
       <label htmlFor={inputId} className='field-label flex items-center justify-between'>
-        {label} <span className='font-normal text-fg-muted'>credits</span>
+        {label} <span className='font-sans text-body-sm text-fg-muted'>credits</span>
       </label>
-      <div className='flex items-center gap-2 rounded-xl border border-border-subtle bg-surface-2 px-4 transition-colors focus-within:border-fg focus-within:shadow-[0_0_0_1px_rgb(var(--fg))]'>
-        <Coin />
+      {/* The amount sits in the yellow field, like the mockup's ticket. */}
+      <div className='flex items-center gap-2 bg-accent px-4 text-on-accent transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-fg'>
+        <Coin className='!text-on-accent' />
         <input
           id={inputId}
           type='number'
@@ -97,7 +98,7 @@ export const AmountField = ({ label = 'Amount', value, onChange, max, disabled, 
           onChange={onChange}
           disabled={disabled}
           aria-describedby={hint ? hintId : undefined}
-          className='h-14 w-full min-w-0 appearance-none bg-transparent text-right text-[1.75rem] font-bold tabular-nums text-fg input-bare [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+          className='h-14 w-full min-w-0 appearance-none bg-transparent text-right font-num text-[2rem] text-on-accent input-bare [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
         />
       </div>
       {quickAdds.length > 0 && (
@@ -132,8 +133,8 @@ export const AmountField = ({ label = 'Amount', value, onChange, max, disabled, 
 
 export const SummaryRow = ({ label, children, strong = false }: { label: ReactNode; children?: ReactNode; strong?: boolean }) => (
   <div className='flex items-baseline justify-between gap-3'>
-    <dt className='text-fg-muted'>{label}</dt>
-    <dd className={`tabular text-right ${strong ? 'font-semibold text-fg' : 'text-fg-secondary'}`}>{children}</dd>
+    <dt className='label-gothic'>{label}</dt>
+    <dd className={`tabular text-right ${strong ? 'font-num text-num-lg text-fg' : 'text-body text-fg-secondary'}`}>{children}</dd>
   </div>
 );
 

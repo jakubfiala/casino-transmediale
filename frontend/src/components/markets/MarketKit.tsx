@@ -41,11 +41,11 @@ export const ChanceGauge = ({ p, label = 'chance', size = 60 }: { p: number; lab
 
 export const PointChange = ({ value, suffix = '', className = '' }: { value: number | null | undefined; suffix?: string; className?: string }) => {
   if (value === null || value === undefined || Number.isNaN(value)) return null;
-  if (value === 0) return <span className={`text-[13px] font-semibold tabular-nums text-fg-muted ${className}`}>0{suffix}</span>;
+  if (value === 0) return <span className={`text-caption tabular-nums text-fg-muted ${className}`}>0{suffix}</span>;
   const up = value > 0;
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[13px] font-semibold tabular-nums ${up ? 'text-yes' : 'text-no'} ${className}`}>
-      <Icon name={up ? 'arrowUp' : 'arrowDown'} size={13} strokeWidth={2.5} />
+    <span className={`inline-flex items-center gap-1 text-caption tabular-nums ${up ? 'text-yes' : 'text-no'} ${className}`}>
+      <span aria-hidden='true'>{up ? '▲' : '▼'}</span>
       <span className='sr-only'>{up ? 'up' : 'down'}</span>
       {Math.abs(value)}
       {suffix}

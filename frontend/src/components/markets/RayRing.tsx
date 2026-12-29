@@ -3,7 +3,7 @@ import React, { useId } from 'react';
 interface RayRingProps {
   /** Chance from 0 to 1. */
   p: number;
-  /** Rendered width and height in px; omit to fill the parent's width. */
+  /** Width and height in px at a 16px root (it scales with the root); omit to fill the parent's width. */
   size?: number;
   /** Shows the 0/25/50/75 scale and ticks inside the rays. */
   scale?: boolean;
@@ -30,8 +30,10 @@ const at = (i: number, r: number) => {
 };
 
 /** A ring of a hundred rays with a red hand at the current chance and a halftone pie behind the figure. */
-const RayRing = ({ p, size, scale = false, value, label, sub, className = '', valueScale = 1, ariaLabel }: RayRingProps) => {
+const RayRing = ({ p, size, scale = false, value, label, sub, className = '', valueScale, ariaLabel }: RayRingProps) => {
   const id = useId().replace(/:/g, '');
+  // Small rings carry a relatively larger figure so it stays legible.
+  const figureScale = valueScale ?? (size && size < 80 ? 1.45 : 1);
   const pc = Math.round(Math.min(1, Math.max(0, Number(p) || 0)) * 100);
   const hand = Math.min(99, pc);
   const w = Math.round((1 - Math.abs(pc - 50) / 50) * 14);
@@ -78,7 +80,7 @@ const RayRing = ({ p, size, scale = false, value, label, sub, className = '', va
   return (
     <div
       className={`relative aspect-square shrink-0 ${className}`}
-      style={size ? { width: size, height: size, fontSize: size / 5.2 } : { containerType: 'inline-size' }}
+      style={size ? { width: `${size / 16}rem`, height: `${size / 16}rem`, fontSize: `${size / 16 / 5.2}rem` } : { containerType: 'inline-size' }}
       role='img'
       aria-label={ariaLabel ?? `${pc}% chance`}
     >
@@ -94,7 +96,7 @@ const RayRing = ({ p, size, scale = false, value, label, sub, className = '', va
       {(figure !== null || label || sub) && (
         <div className={`absolute flex flex-col items-center justify-center text-center ${scale ? 'inset-[22%]' : 'inset-0'}`} style={size ? undefined : { fontSize: '19.2cqw' }} aria-hidden='true'>
           {figure !== null && (
-            <span className='font-num leading-[0.9] text-fg [text-shadow:0_0_0.25em_rgb(var(--canvas)),0_0_0.25em_rgb(var(--canvas))]' style={{ fontSize: `${valueScale}em` }}>
+            <span className='font-num leading-[0.9] text-fg [text-shadow:0_0_0.25em_rgb(var(--canvas)),0_0_0.25em_rgb(var(--canvas))]' style={{ fontSize: `${figureScale}em` }}>
               {figure}
             </span>
           )}

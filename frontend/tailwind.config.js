@@ -27,6 +27,8 @@ const semantic = {
   series: { 1: token('series-1'), 2: token('series-2'), 3: token('series-3'), 4: token('series-4') },
   strip: token('strip'),
   'on-strip': token('on-strip'),
+  msg: token('msg'),
+  'on-msg': token('on-msg'),
   label: token('label'),
 };
 

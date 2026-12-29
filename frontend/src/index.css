@@ -7,16 +7,18 @@
 
 @layer base {
   html {
+    /* The whole interface scales with the window, like the mockup: 17px on phones, about 20px on a laptop, 21px at most.
+       Spacing is in rem, so panels, keys and rings grow with the type. */
+    font-size: clamp(1.0625rem, 0.7rem + 0.55vw, 1.3125rem);
     background: rgb(var(--canvas));
     color: rgb(var(--fg));
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 5.75rem;
   }
 
   body {
     @apply bg-canvas text-fg font-sans antialiased;
     margin: 0;
-    font-size: 1rem;
     line-height: 1.5;
     /* Bitmap faces have one weight; a faked bold smears the pixels, so hierarchy comes from size and colour. */
     font-synthesis: none;
@@ -303,6 +305,16 @@
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+/* Table headers are gothic labels, as in the mockup. Important, because each table sets its own header utilities. */
+thead th {
+  font-family: Trattatello, 'Apple Chancery', 'Snell Roundhand', cursive !important;
+  font-size: 1.25rem !important;
+  line-height: 1.2 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: rgb(var(--label)) !important;
 }
 
 /* Pills and avatars go square with everything else; spinners keep their circle. */

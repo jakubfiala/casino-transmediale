@@ -77,8 +77,9 @@ const Icon = ({ name, size = 20, strokeWidth = 1.75, className = '', title, ...r
   return (
     <svg
       xmlns='http://www.w3.org/2000/svg'
-      width={size}
-      height={size}
+      // Icons follow the root size so they stay in step with the type; a number means px at a 16px root.
+      width={typeof size === 'number' ? `${size / 16}rem` : size}
+      height={typeof size === 'number' ? `${size / 16}rem` : size}
       viewBox='0 0 24 24'
       fill='none'
       stroke='currentColor'

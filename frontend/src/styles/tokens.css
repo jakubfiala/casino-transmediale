@@ -43,6 +43,8 @@
   /* Header strips, gothic labels, the ray ring and the oval keys. */
   --strip: 0 0 170;
   --on-strip: 255 255 255;
+  --msg: 170 170 170;
+  --on-msg: 0 0 170;
   --label: 255 255 85;
   --ring-lit: 255 255 255;
   --ring-dim: 27 27 94;
@@ -110,6 +112,8 @@
 
   --strip: 0 0 170;
   --on-strip: 255 255 255;
+  --msg: 200 200 200;
+  --on-msg: 0 0 170;
   --label: 0 0 170;
   --ring-lit: 0 0 170;
   --ring-dim: 206 206 230;

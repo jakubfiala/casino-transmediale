@@ -19,8 +19,8 @@ interface GroupedAboutPanelProps {
 
 const Fact = ({ label, children }: { label: ReactNode; children?: ReactNode }) => (
   <div className='min-w-0'>
-    <dt className='text-caption text-fg-muted'>{label}</dt>
-    <dd className='mt-0.5 truncate text-body-sm font-semibold text-fg'>{children}</dd>
+    <dt className='label-gothic'>{label}</dt>
+    <dd className='mt-1 truncate text-body text-fg'>{children}</dd>
   </div>
 );
 

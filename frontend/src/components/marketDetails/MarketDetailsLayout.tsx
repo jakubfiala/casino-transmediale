@@ -48,8 +48,8 @@ interface MarketDetailsTableProps {
 
 const Fact = ({ label, children }: { label: ReactNode; children?: ReactNode }) => (
   <div className='min-w-0'>
-    <dt className='text-caption text-fg-muted'>{label}</dt>
-    <dd className='mt-0.5 truncate text-body-sm font-semibold text-fg'>{children}</dd>
+    <dt className='label-gothic'>{label}</dt>
+    <dd className='mt-1 truncate text-body text-fg'>{children}</dd>
   </div>
 );
 
@@ -166,20 +166,24 @@ function MarketDetailsTable({
 
           <section aria-labelledby='chance-heading' className={`${PANEL} p-5 sm:p-6`}>
             <h2 id='chance-heading' className='sr-only'>Chance over time</h2>
-            <div className='mb-4 flex items-center gap-5'>
-              <RayRing p={Number(currentProbability) || 0} size={128} value={formatProbability(currentProbability, { open: isOpen }).replace('%', '')} label='chance' ariaLabel={`${formatProbability(currentProbability, { open: isOpen })} chance of ${yesLabel}`} />
-              <p className='flex flex-col gap-1'>
-                <span className='text-body text-fg-secondary'>
-                  chance of <span className='text-yes'>{yesLabel}</span>
-                </span>
-                {delta !== null && delta !== 0 && <PointChange value={delta} suffix={Math.abs(delta) === 1 ? ' pt this week' : ' pts this week'} className='text-body-sm' />}
-              </p>
+            <div className='grid items-center gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]'>
+              <div className='mx-auto w-full max-w-[13rem] md:max-w-none'>
+                <RayRing
+                  p={Number(currentProbability) || 0}
+                  scale
+                  valueScale={1.35}
+                  value={formatProbability(currentProbability, { open: isOpen }).replace('%', '')}
+                  label={`chance of ${yesLabel}`}
+                  sub={delta !== null && delta !== 0 ? `${delta > 0 ? '+' : ''}${delta} this week` : undefined}
+                  ariaLabel={`${formatProbability(currentProbability, { open: isOpen })} chance of ${yesLabel}`}
+                />
+              </div>
+              {history.length > 1 ? (
+                <ProbabilityChart series={[{ label: yesLabel, history }]} height={wide ? 320 : 220} label={`Chance of ${yesLabel} over time`} rangeClass='justify-end' />
+              ) : (
+                <p className='bg-surface-2 px-4 py-10 text-center text-body-sm text-fg-muted'>The chart appears after the first trade.</p>
+              )}
             </div>
-            {history.length > 1 ? (
-              <ProbabilityChart series={[{ label: yesLabel, history }]} height={wide ? 300 : 200} label={`Chance of ${yesLabel} over time`} />
-            ) : (
-              <p className='rounded-xl bg-surface-2 px-4 py-10 text-center text-body-sm text-fg-muted'>The chart appears after the first trade.</p>
-            )}
           </section>
 
           {canResolve && (

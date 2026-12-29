@@ -246,6 +246,17 @@ const NotificationBell = ({ username, token }: { username?: string | null; token
   );
 };
 
+// The grey message line under the top bar, as on a terminal: a greeting, or how to get in.
+const MessageLine = ({ username, token, isLoggedIn }: { username?: string | null; token?: string | null; isLoggedIn: boolean }) => {
+  const { data: profile } = useQuery({ ...privateProfileQuery(username, token), enabled: Boolean(isLoggedIn && username && token) });
+  const name = profile?.displayname || '';
+  return (
+    <p className='truncate bg-msg px-4 py-0.5 text-body-sm uppercase text-on-msg sm:px-6 lg:px-8'>
+      {isLoggedIn ? `Welcome back${name ? `, ${name}` : ''}. Pick a market.` : 'Place your bets. Scan your card or log in to trade.'}
+    </p>
+  );
+};
+
 const TopNav = () => {
   const { primary, isLoggedIn, username, token, usertype, canCreateMarket, changePasswordNeeded } = useNavigation();
   const location = useLocation();
@@ -286,6 +297,7 @@ const TopNav = () => {
           <AccountMenu />
         </div>
       </div>
+      <MessageLine username={username} token={token} isLoggedIn={isLoggedIn} />
     </header>
   );
 };

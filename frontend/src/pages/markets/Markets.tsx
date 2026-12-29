@@ -75,15 +75,14 @@ const useDiscoveryLayout = (topicSlug: string, tagsBySlug: Record<string, Market
 
 const TopicTabs = ({ topics, current }: { topics: TopicLink[]; current: string }) => {
   const tab = (active: boolean, colour = active ? 'text-fg' : 'text-fg-muted hover:text-fg') =>
-    `relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-3 text-[0.9375rem] font-medium transition-colors duration-fast ${colour} ${
-      active ? 'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-current' : ''
+    `relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-3 text-body transition-colors duration-fast ${colour} ${
+      active ? 'after:absolute after:inset-x-0 after:bottom-0 after:h-1 after:bg-accent' : ''
     }`;
   return (
     <nav aria-label='Topics' className='-mx-4 mb-6 border-b border-border-subtle px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8'>
       <ul className='flex gap-6 overflow-x-auto [scrollbar-width:none]'>
         <li>
           <Link to='/markets' aria-current={!current ? 'page' : undefined} className={tab(!current)}>
-            <Icon name='flame' size={15} className='text-accent-fg' />
             All markets
           </Link>
         </li>
@@ -204,7 +203,7 @@ function Markets() {
       <section aria-labelledby='market-grid-title'>
         <div className='mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3'>
           <div className='min-w-0'>
-            <h1 id='market-grid-title' className='text-[1.5rem] font-bold tracking-[-0.02em] text-fg'>{title}</h1>
+            <h1 id='market-grid-title' className='section-title text-[1.375rem]'>{title}</h1>
             {!feed.loading && (
               <p className='text-body-sm text-fg-muted' aria-live='polite'>
                 {query && cards.length === 0 && feed.fallback.length
@@ -247,7 +246,7 @@ function Markets() {
 
         {query && feed.fallback.length > 0 && (
           <div className={cards.length ? 'mt-10' : 'mt-2'}>
-            <h2 className='mb-4 text-[1.125rem] font-bold text-fg'>Matches in other statuses</h2>
+            <h2 className='section-title mb-4'>Matches in other statuses</h2>
             <Grid>{feed.fallback.map((card) => <MarketCard key={card.key} card={card} />)}</Grid>
           </div>
         )}

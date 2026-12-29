@@ -1,5 +1,5 @@
 import React, { useId, useMemo, useState } from 'react';
-import { Area, AreaChart, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 export const SERIES = ['rgb(var(--series-1))', 'rgb(var(--series-2))', 'rgb(var(--series-3))', 'rgb(var(--series-4))'];
 
@@ -45,11 +45,11 @@ const RANGES = [
 const ChartTip = ({ active, payload, label, series }: ChartTipProps) => {
   if (!active || !payload?.length) return null;
   return (
-    <div className='rounded-md border border-border-subtle bg-surface-1 px-3 py-2 text-[13px] shadow-overlay'>
+    <div className='border border-border-strong bg-surface-1 px-3 py-2 text-caption shadow-overlay'>
       <p className='mb-1 text-fg-muted'>{new Date(label!).toLocaleString('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
       {payload.map((p, i) => (
-        <p key={p.dataKey} className='flex items-center gap-2 font-semibold text-fg'>
-          <span className='h-2 w-2 rounded-full' style={{ background: p.stroke }} />
+        <p key={p.dataKey} className='flex items-center gap-2 text-fg'>
+          <span className='h-2 w-2' style={{ background: p.stroke }} />
           {series?.[i]?.label ? `${series[i].label} ` : ''}
           {Math.round(p.value * 100)}%
         </p>
@@ -58,8 +58,23 @@ const ChartTip = ({ active, payload, label, series }: ChartTipProps) => {
   );
 };
 
+// The current price as a white tag on the right edge of the plot, like a terminal's last-trade marker.
+const PriceTag = ({ value, viewBox }: { value: number; viewBox?: { x: number; y: number; width: number } }) => {
+  if (!viewBox) return null;
+  // Inside the plot's right edge, so it never covers the axis numbers.
+  const x = viewBox.x + viewBox.width - 42;
+  return (
+    <g>
+      <rect x={x} y={viewBox.y - 11} width={40} height={22} style={{ fill: 'rgb(var(--fg))' }} />
+      <text x={x + 20} y={viewBox.y + 1} textAnchor='middle' dominantBaseline='middle' style={{ fill: 'rgb(var(--canvas))', fontFamily: "'PC VGA', monospace", fontSize: '0.875rem' }}>
+        {Math.round(value * 100)}
+      </text>
+    </g>
+  );
+};
+
 // Probability over time. `series` is [{ label, history: [{t,p}] }]; one series renders as a filled area.
-const ProbabilityChart = ({ series = [], height = 320, accent = 'rgb(var(--yes))', rangeClass = '', label = 'Chance over time' }: ProbabilityChartProps) => {
+const ProbabilityChart = ({ series = [], height = 320, accent = 'rgb(var(--fg))', rangeClass = '', label = 'Chance over time' }: ProbabilityChartProps) => {
   const [range, setRange] = useState('All');
   const gid = useId().replace(/:/g, '');
   const data = useMemo(() => {
@@ -81,7 +96,9 @@ const ProbabilityChart = ({ series = [], height = 320, accent = 'rgb(var(--yes))
     return rows;
   }, [series, range]);
   const single = series.length === 1;
-  const axisTick = { fill: 'rgb(var(--fg-muted))', fontSize: 12 };
+  const axisTick = { fill: 'rgb(var(--fg-muted))', fontSize: '0.8125rem', fontFamily: "'PC VGA', monospace" };
+  const last = single ? data[data.length - 1]?.s0 : undefined;
+  const grid = <CartesianGrid vertical={false} stroke='rgb(var(--border-subtle))' strokeDasharray='2 4' />;
   const fmtX = (t: number) => (range === '1D' ? new Date(t).toLocaleTimeString('en', { hour: 'numeric' }) : new Date(t).toLocaleDateString('en', { month: 'short', day: 'numeric' }));
   return (
     <div>
@@ -91,19 +108,22 @@ const ProbabilityChart = ({ series = [], height = 320, accent = 'rgb(var(--yes))
             <AreaChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
               <defs>
                 <linearGradient id={gid} x1='0' x2='0' y1='0' y2='1'>
-                  <stop offset='0%' stopColor={accent} stopOpacity={0.25} />
-                  <stop offset='100%' stopColor={accent} stopOpacity={0} />
+                  <stop offset='0%' stopColor='rgb(var(--ring-pie))' stopOpacity={0.9} />
+                  <stop offset='100%' stopColor='rgb(var(--strip))' stopOpacity={0.12} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey='t' type='number' scale='time' domain={['dataMin', 'dataMax']} tickFormatter={fmtX} tick={axisTick} axisLine={false} tickLine={false} minTickGap={48} />
-              <YAxis orientation='right' domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={(v) => `${v * 100}%`} tick={axisTick} axisLine={false} tickLine={false} width={44} />
+              {grid}
+              <XAxis dataKey='t' type='number' scale='time' domain={['dataMin', 'dataMax']} tickFormatter={fmtX} tick={axisTick} axisLine={{ stroke: 'rgb(var(--border-strong))' }} tickLine={false} minTickGap={48} />
+              <YAxis orientation='right' domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={(v) => `${v * 100}`} tick={axisTick} axisLine={{ stroke: 'rgb(var(--border-strong))' }} tickLine={false} width={48} />
               <Tooltip content={<ChartTip />} cursor={{ stroke: 'rgb(var(--border-strong))', strokeDasharray: '3 3' }} />
-              <Area type='stepAfter' dataKey='s0' stroke={accent} strokeWidth={2.25} fill={`url(#${gid})`} isAnimationActive={false} />
+              <Area type='stepAfter' dataKey='s0' stroke={accent} strokeWidth={2} fill={`url(#${gid})`} isAnimationActive={false} />
+              {last !== undefined && <ReferenceLine y={last} stroke='none' ifOverflow='visible' label={<PriceTag value={last} />} />}
             </AreaChart>
           ) : (
             <LineChart accessibilityLayer={false} data={data} margin={{ top: 8, right: 0, bottom: 0, left: 0 }}>
-              <XAxis dataKey='t' type='number' scale='time' domain={['dataMin', 'dataMax']} tickFormatter={fmtX} tick={axisTick} axisLine={false} tickLine={false} minTickGap={48} />
-              <YAxis orientation='right' domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={(v) => `${v * 100}%`} tick={axisTick} axisLine={false} tickLine={false} width={44} />
+              {grid}
+              <XAxis dataKey='t' type='number' scale='time' domain={['dataMin', 'dataMax']} tickFormatter={fmtX} tick={axisTick} axisLine={{ stroke: 'rgb(var(--border-strong))' }} tickLine={false} minTickGap={48} />
+              <YAxis orientation='right' domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={(v) => `${v * 100}`} tick={axisTick} axisLine={{ stroke: 'rgb(var(--border-strong))' }} tickLine={false} width={48} />
               <Tooltip content={<ChartTip series={series} />} cursor={{ stroke: 'rgb(var(--border-strong))', strokeDasharray: '3 3' }} />
               {series.map((s, i) => <Line key={s.label} type='stepAfter' dataKey={`s${i}`} stroke={SERIES[i % 4]} strokeWidth={2.25} dot={false} isAnimationActive={false} />)}
             </LineChart>
@@ -112,7 +132,7 @@ const ProbabilityChart = ({ series = [], height = 320, accent = 'rgb(var(--yes))
       </div>
       <div className={`mt-3 flex gap-1 ${rangeClass}`} role='group' aria-label='Chart range'>
         {RANGES.map((r) => (
-          <button key={r.id} type='button' onClick={() => setRange(r.id)} aria-pressed={range === r.id} className={`rounded-full px-3 py-1 text-[13px] font-semibold transition-colors ${range === r.id ? 'bg-fg text-canvas' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}>
+          <button key={r.id} type='button' onClick={() => setRange(r.id)} aria-pressed={range === r.id} className={`px-2.5 py-0.5 text-caption transition-colors ${range === r.id ? 'bg-fg text-canvas' : 'text-fg-muted hover:bg-surface-2 hover:text-fg'}`}>
             {r.id}
           </button>
         ))}

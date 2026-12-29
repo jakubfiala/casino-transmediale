@@ -275,7 +275,7 @@ const SellSharesLayout = ({ marketId, market, token, onTransactionSuccess }: Sel
                         <button
                             type="submit"
                             disabled={isActionDisabled || !activeOutcome}
-                            className={`btn btn-lg ${activeOutcome === 'NO' ? 'btn-no' : activeOutcome === 'YES' ? 'btn-yes' : 'btn-secondary'}`}
+                            className={`btn btn-lg uppercase ${activeOutcome ? 'btn-primary' : 'btn-secondary'}`}
                         >
                             <span className="truncate">{isSubmitting ? 'Selling…' : activeOutcome ? `Sell ${activeLabel}` : 'Choose shares'}</span>
                         </button>

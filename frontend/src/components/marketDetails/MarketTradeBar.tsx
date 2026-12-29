@@ -38,11 +38,11 @@ export const MarketTradeBar = ({ isLoggedIn, yesLabel, noLabel, probability, onP
     {isLoggedIn ? (
       <div className='grid grid-cols-2 gap-2.5'>
         <button type='button' className={`${BAR_BUTTON} key-yes`} onClick={() => onPick('YES')}>
-          <span className='truncate'>Buy {yesLabel}</span>
+          <span className='sr-only'>Buy </span><span className='truncate'>{yesLabel}</span>
           <span className='font-num'>{pct(probability)}</span>
         </button>
         <button type='button' className={`${BAR_BUTTON} key-no`} onClick={() => onPick('NO')}>
-          <span className='truncate'>Buy {noLabel}</span>
+          <span className='sr-only'>Buy </span><span className='truncate'>{noLabel}</span>
           <span className='font-num'>{pct(1 - probability)}</span>
         </button>
       </div>

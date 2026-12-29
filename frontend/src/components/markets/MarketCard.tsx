@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { CHIP_CLASS, statusFor } from '../ui/Market';
 import { formatNumber, formatRelative } from '../../utils/format';
 import { summarizeGroupedResolutions } from '../../helpers/marketGroups';
-import { ChanceGauge, Sparkline, TopicTile, changeOver, noText, pct, useHistories, useInView, yesText } from './MarketKit';
+import { ChanceGauge, Sparkline, changeOver, noText, pct, useHistories, useInView, yesText } from './MarketKit';
 import { useGroupCard } from './useMarketFeed';
 import Icon from '../ui/Icon';
 import type { ReactNode } from 'react';
@@ -50,9 +50,8 @@ const Foot = ({ card, extra }: { card: FeedCard; extra?: ReactNode }) => (
 );
 
 const Title = ({ card }: { card: FeedCard }) => (
-  <Link to={card.href} className='flex min-w-0 flex-1 items-start gap-3 rounded-sm after:absolute after:inset-0 after:rounded-2xl'>
-    <TopicTile topic={card.topic} size={40} />
-    <h3 className='line-clamp-2 text-[0.9375rem] font-semibold leading-[1.35] text-fg wrap-anywhere group-hover/card:underline group-hover/card:decoration-border-strong group-hover/card:underline-offset-2'>
+  <Link to={card.href} className='flex min-w-0 flex-1 items-start gap-3 after:absolute after:inset-0'>
+    <h3 className='line-clamp-3 text-body leading-[1.3] text-fg wrap-anywhere group-hover/card:underline group-hover/card:decoration-border-strong group-hover/card:underline-offset-2'>
       {card.title}
     </h3>
   </Link>

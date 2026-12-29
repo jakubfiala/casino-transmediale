@@ -9,7 +9,8 @@ import StewardTag from '../markets/StewardTag';
 import { getJson } from '../../api/queryFetch';
 import { queryKeys } from '../../api/queryKeys';
 import { formatDate, formatDateTime, formatNumber, formatRelative } from '../../utils/format';
-import { TopicTile, pct } from '../markets/MarketKit';
+import RayRing from '../markets/RayRing';
+import { pct } from '../markets/MarketKit';
 import { cardFromRow } from '../markets/useMarketFeed';
 import type { ReactNode } from 'react';
 import type { BinaryCard } from '../markets/useMarketFeed';
@@ -37,7 +38,7 @@ interface DetailHeaderProps {
   actions?: ReactNode;
 }
 
-export const PANEL = 'rounded-3xl border border-border-subtle bg-surface-1';
+export const PANEL = 'border border-border-subtle bg-surface-1';
 
 // `?side=yes|no` and `?answer=<marketId>` come from the trade shortcuts on market cards.
 export const useTradeIntent = () => {
@@ -65,7 +66,7 @@ const ShareButton = ({ title }: { title: string }) => {
     }
   };
   return (
-    <button type='button' onClick={share} className='inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-fg-secondary hover:bg-surface-2 hover:text-fg'>
+    <button type='button' onClick={share} className='inline-flex h-10 w-10 shrink-0 items-center justify-center text-fg-secondary hover:bg-surface-2 hover:text-fg'>
       <Icon name='share' size={18} />
       <span className='sr-only'>Share market</span>
     </button>
@@ -86,8 +87,6 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
       </ol>
     </nav>
     <div className='flex items-start gap-4'>
-      <span className='hidden sm:block'><TopicTile topic={topic} size={64} /></span>
-      <span className='sm:hidden'><TopicTile topic={topic} size={48} /></span>
       <div className='min-w-0 flex-1'>
         {(status || tags.length > 0) && (
           <div className='mb-2 flex flex-wrap items-center gap-1.5'>
@@ -101,20 +100,18 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
         )}
         {/* The one-bet screen is the one place the question is set in gothic, large enough to read. */}
         <h1 className='font-gothic text-[2.125rem] leading-[1.08] text-fg wrap-anywhere sm:text-[2.75rem]'>{title}</h1>
-        <p className='mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-fg-muted'>
-          <span className='inline-flex items-center gap-1.5'><Icon name='coin' size={15} /> <span className='tabular'>{formatNumber(Math.round(volume || 0), { compact: true })}</span> vol</span>
-          <span className='inline-flex items-center gap-1.5'><Icon name='users' size={15} /> <span className='tabular'>{formatNumber(traders || 0)}</span> {traders === 1 ? 'trader' : 'traders'}</span>
+        <div className='mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 text-body text-fg-muted'>
+          <span><span className='tabular'>{formatNumber(Math.round(volume || 0), { compact: true })}</span> vol</span>
+          <span><span className='tabular'>{formatNumber(traders || 0)}</span> {traders === 1 ? 'trader' : 'traders'}</span>
           {closes && (
-            <span className='inline-flex items-center gap-1.5' title={formatDateTime(closes)}>
-              <Icon name='clock' size={15} />
-              {isResolved ? `Resolved · closed ${formatDate(closes)}` : isOpen ? `Closes ${formatRelative(closes)}` : `Closed ${formatDate(closes)}`}
+            <span title={formatDateTime(closes)}>
+              {isResolved ? `resolved · closed ${formatDate(closes)}` : isOpen ? `closes ${formatRelative(closes)}` : `closed ${formatDate(closes)}`}
             </span>
           )}
-        </p>
-        <div className='mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-body-sm text-fg-muted'>
-          <Link to={`/user/${creator}`} className='inline-flex min-h-6 items-center gap-2 rounded-sm hover:text-fg'>
+          <Link to={`/user/${creator}`} className='inline-flex items-center gap-1.5 hover:text-fg'>
+            by
             <Avatar emoji={creatorEmoji} name={creatorDisplayName ?? undefined} size={22} />
-            <span className='username'>{creatorDisplayName || <UserName username={creator} />}</span>
+            <span className='username text-fg-secondary'>{creatorDisplayName || <UserName username={creator} />}</span>
           </Link>
           <StewardTag username={steward} creatorUsername={creator} />
         </div>
@@ -128,15 +125,13 @@ export const DetailHeader = ({ topic, title, status, tags = [], volume, traders,
 );
 
 export const TicketCard = ({ topic, title, subtitle, children, className = '' }: { topic: Topic; title: ReactNode; subtitle: ReactNode; children?: ReactNode; className?: string }) => (
-  <section aria-label='Trade' className={`${PANEL} p-5 ${className}`}>
-    <div className='mb-4 flex items-center gap-3'>
-      <TopicTile topic={topic} size={40} />
-      <div className='min-w-0'>
-        <p className='truncate text-caption text-fg-muted'>{title}</p>
-        <p className='truncate text-[0.9375rem] font-semibold text-fg'>{subtitle}</p>
-      </div>
-    </div>
-    {children}
+  <section aria-label='Trade' className={`${PANEL} ${className}`}>
+    {/* The question is already the page title, so the strip carries the outcomes and the topic. */}
+    <p className='strip' title={typeof title === 'string' ? title : undefined}>
+      <span className='min-w-0 truncate'>{subtitle}</span>
+      {topic.label && <span className='shrink-0'>{topic.label}</span>}
+    </p>
+    <div className='p-5'>{children}</div>
   </section>
 );
 
@@ -163,19 +158,20 @@ export const useRelated = (tagSlug: string, excludeKey: string | undefined) => {
 export const RelatedMarkets = ({ topic, cards }: { topic: Topic; cards: BinaryCard[] }) => {
   if (!cards.length) return null;
   return (
-    <section className={`${PANEL} p-5`}>
-      <h2 className='mb-2 text-[1rem] font-bold text-fg'>More in {topic.label}</h2>
-      <ul>
-        {cards.map((c) => (
+    <section className={PANEL}>
+      <h2 className='strip'><span className='truncate'>More in {topic.label}</span></h2>
+      <ol className='px-3 py-2'>
+        {cards.map((c, k) => (
           <li key={c.key}>
-            <Link to={c.href} className='-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-2'>
-              <TopicTile topic={c.topic} size={32} />
-              <span className='line-clamp-2 min-w-0 flex-1 text-body-sm font-medium leading-snug text-fg'>{c.title}</span>
-              <span className='text-[0.9375rem] font-bold tabular-nums text-fg'>{pct(c.p)}</span>
+            <Link to={c.href} className='flex items-center gap-3 px-2 py-2 hover:bg-surface-2'>
+              <span className='w-4 text-caption tabular-nums text-fg-muted'>{k + 1}</span>
+              <RayRing p={c.p} size={44} />
+              <span className='line-clamp-2 min-w-0 flex-1 text-body-sm leading-snug text-fg'>{c.title}</span>
+              <span className='font-num text-num-lg text-fg'>{pct(c.p)}</span>
             </Link>
           </li>
         ))}
-      </ul>
+      </ol>
     </section>
   );
 };

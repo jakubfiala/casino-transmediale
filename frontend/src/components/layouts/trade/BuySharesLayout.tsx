@@ -171,9 +171,10 @@ const BuySharesLayout = ({ marketId, market, token, onTransactionSuccess, initia
       <button
         type='submit'
         disabled={!canSubmit}
-        className={`btn btn-lg w-full ${selectedOutcome === 'NO' ? 'btn-no' : selectedOutcome === 'YES' ? 'btn-yes' : 'btn-secondary'}`}
+        className={`btn btn-lg w-full uppercase ${selectedOutcome ? 'btn-primary' : 'btn-secondary'}`}
       >
         <span className='truncate'>{submitting ? 'Placing trade…' : selectedOutcome ? `Buy ${outcomeLabel}` : 'Choose an outcome'}</span>
+        {selectedOutcome && !submitting && <span className='ml-auto shrink-0 opacity-70' aria-hidden='true'>&lt;GO&gt;</span>}
       </button>
     </form>
   );

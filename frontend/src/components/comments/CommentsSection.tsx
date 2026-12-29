@@ -325,8 +325,9 @@ const CommentsSection = ({ type, targetId, className = '' }: { type: CommentTarg
 
   return (
     <section aria-labelledby='comments-heading' className={`space-y-5 ${className}`}>
-      <h2 id='comments-heading' className='section-title'>
-        Comments{count > 0 && <span className='ml-2 text-body font-medium text-fg-muted tabular'>{count}</span>}
+      {/* A header strip bleeding to the panel edges; both callers pad the panel p-5 sm:p-6. */}
+      <h2 id='comments-heading' className='strip -mx-5 -mt-5 sm:-mx-6 sm:-mt-6'>
+        <span>Comments</span>{count > 0 && <span className='tabular'>{count}</span>}
       </h2>
       <Composer ctx={ctx} />
       {query.isPending ? (
