@@ -16,3 +16,8 @@
   src: url('../assets/fonts/WebPlus_IBM_BIOS.woff') format('woff');
   font-display: swap;
 }
+@font-face {
+  font-family: 'Trattatello';
+  src: url('../assets/fonts/Trattatello.woff2') format('woff2');
+  font-display: swap;
+}
