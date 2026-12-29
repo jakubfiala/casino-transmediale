@@ -117,14 +117,16 @@ func fetchFrontendIndex(ctx context.Context, client *http.Client, url string) (s
 var (
 	titleTag       = regexp.MustCompile(`(?is)<title>.*?</title>`)
 	descriptionTag = regexp.MustCompile(`(?is)<meta\s+name=["']description["'][^>]*>`)
+	shareTag       = regexp.MustCompile(`(?is)\s*<meta\s+(?:property=["']og:|name=["']twitter:)[^>]*>`)
 	headClose      = regexp.MustCompile(`(?i)</head>`)
 )
 
-// injectShareMetadata swaps the index's generic title and description for the market's
+// injectShareMetadata swaps the index's generic title, description and share tags for the market's
 // tags, added at the end of <head>.
 func injectShareMetadata(index, metadata string) string {
 	index = titleTag.ReplaceAllString(index, "")
 	index = descriptionTag.ReplaceAllString(index, "")
+	index = shareTag.ReplaceAllString(index, "")
 	loc := headClose.FindStringIndex(index)
 	if loc == nil {
 		return index

@@ -14,6 +14,17 @@
   <meta name="apple-mobile-web-app-title" content="Casino Transmediale" />
   <script src="/theme-init.js"></script>
   <title>Casino Transmediale</title>
+  <!-- Default link preview. docker/frontend/entrypoint.sh puts in the real site URL (previews need absolute image URLs);
+       on market pages the backend swaps these for the market's own tags. -->
+  <meta property="og:title" content="Casino Transmediale" />
+  <meta property="og:type" content="website" />
+  <meta property="og:description" content="Win big. Get rich." />
+  <meta property="og:image" content="https://site-url.invalid/og/social-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Casino Transmediale" />
+  <meta property="og:site_name" content="Casino Transmediale" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <noscript>You need to enable JavaScript to run SocialPredict.</noscript>

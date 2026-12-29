@@ -230,7 +230,7 @@ function SocialShareEditor() {
                 onChange={(e) => handleInputChange('defaultImageUrl', e.target.value)}
                 aria-describedby='share-image-url-hint'
                 className='input'
-                placeholder='/og/socialpredict-share.png'
+                placeholder='/og/social-banner.png'
               />
               <p id='share-image-url-hint' className='field-hint'>
                 {hostedImageGuidance}

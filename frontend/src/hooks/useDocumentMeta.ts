@@ -26,7 +26,7 @@ export function useDocumentMeta({ title, description, url, image }: DocumentMeta
   useEffect(() => {
     const defaultTitle = 'Casino Transmediale';
     const defaultDescription = 'Win big. Get rich.';
-    const defaultImage = typeof window !== 'undefined' ? `${window.location.origin}/logo512.png` : '';
+    const defaultImage = typeof window !== 'undefined' ? `${window.location.origin}/og/social-banner.png` : '';
 
     const prevTitle = document.title;
 

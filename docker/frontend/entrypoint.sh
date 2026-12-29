@@ -18,4 +18,7 @@ if [ -f "$TEMPLATE" ]; then
 
 fi
 
+# Link previews need absolute image URLs; same order of preference as the backend's share tags.
+sed -i "s|https://site-url.invalid|${PUBLIC_BASE_URL:-$DOMAIN_URL}|g" /usr/share/nginx/html/index.html
+
 exec nginx -g "daemon off;"

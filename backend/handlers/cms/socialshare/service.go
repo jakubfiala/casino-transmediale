@@ -14,7 +14,7 @@ const (
 	settingsSlug                      = "default"
 	DefaultSiteName                   = "SocialPredict"
 	DefaultDescription                = "Prediction markets for the social web"
-	DefaultImageURL                   = "/og/socialpredict-share.png"
+	DefaultImageURL                   = "/og/social-banner.png"
 	DefaultImageAlt                   = "SocialPredict share card"
 	UploadedImageURL                  = "/api/v0/content/social-share/image"
 	MaxSiteNameLength                 = 80
