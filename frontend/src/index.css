@@ -307,6 +307,18 @@
   }
 }
 
+/* The message-line ticker: moves left by one copy's width, then repeats; holds still under the pointer or keyboard focus. */
+.market-ticker-track {
+  animation: market-ticker 60s linear infinite;
+}
+.market-ticker:hover .market-ticker-track,
+.market-ticker:focus-within .market-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes market-ticker {
+  to { transform: translateX(-50%); }
+}
+
 /* Table headers are gothic labels, as in the mockup. Important, because each table sets its own header utilities. */
 thead th {
   font-family: Trattatello, 'Apple Chancery', 'Snell Roundhand', cursive !important;
