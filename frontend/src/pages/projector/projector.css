@@ -1,0 +1,146 @@
+/* The HQ wall from the terminal mockup (arrangement A: the projection between four screens), on the projector.
+   Colours come from the dark terminal tokens (renamed where a token of the same name would make a cycle). Every panel is a size container and its type is set in container
+   units, capped by both width and height, so the wall fills any projector or screen without overflowing. */
+.pj {
+  --bg: rgb(var(--canvas));
+  --text: rgb(var(--fg));
+  --lab: rgb(var(--label));
+  --faint: rgb(var(--fg-muted));
+  --rule: rgb(var(--border-subtle));
+  --well: rgb(var(--surface-2));
+  --bar: rgb(var(--strip));
+  --bar-ink: rgb(var(--on-strip));
+  --field: rgb(var(--accent));
+  --field-ink: rgb(var(--on-accent));
+  --lit: rgb(var(--ring-lit));
+  --dim: rgb(var(--ring-dim));
+  --hand: rgb(var(--ring-hand));
+  --pie: rgb(var(--ring-pie));
+  --up: rgb(var(--yes));
+  --down: rgb(var(--no));
+  --gfill: rgb(var(--chart));
+  --gfill2: rgb(var(--chart2));
+  --data: 'PC VGA', 'IBM Plex Mono', 'Courier New', monospace;
+  --num: 'PC BIOS', var(--data);
+  --gothic: Trattatello, 'Apple Chancery', 'Snell Roundhand', cursive;
+  --num-k: 0.9;
+  --lab-k: 1.46;
+  --gap: 0.8vmin;
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  cursor: none;
+  display: grid;
+  gap: var(--gap);
+  padding: var(--gap);
+  box-sizing: border-box;
+}
+.pj *, .pj *::before, .pj *::after { box-sizing: border-box; }
+.pj.wall { grid-template-columns: minmax(0, 0.59fr) minmax(0, 1fr) minmax(0, 0.59fr); grid-template-rows: minmax(0, 1fr); }
+.pj.one { padding: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.pj .col { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); min-height: 0; }
+
+/* a screen */
+.pj .scr { container-type: size; position: relative; overflow: hidden; background: var(--bg); min-width: 0; min-height: 0; }
+.pj.wall .scr { box-shadow: 0 0 0 1px #262626; }
+.pj .in {
+  position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; gap: 0.6em; padding: 0.7em;
+  line-height: 1.2; font-family: var(--data); font-variant-numeric: tabular-nums; -webkit-font-smoothing: none;
+}
+/* The mockup's sizes, 2.9% of a 16:9 screen's width and 2.1% of a 3:2 projection's, capped by height too. */
+.pj .lcd .in { font-size: min(2.9cqw, 5.16cqh); }
+.pj .proj .in { font-size: min(2.1cqw, 3.15cqh); }
+.pj.one .lcd .in { font-size: min(2.4cqw, 4.3cqh); }
+
+.pj .num { font-family: var(--num); }
+.pj .faint { color: var(--faint); }
+.pj .nm { text-transform: uppercase; letter-spacing: 0.04em; }
+.pj .up { color: var(--up); }
+.pj .dn { color: var(--down); }
+.pj .ph {
+  flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 0.8em; background: var(--bar); color: var(--bar-ink);
+  padding: 0.12em 0.45em; line-height: 1.15; text-transform: uppercase; white-space: nowrap; overflow: hidden;
+}
+.pj .ph b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.pj .ph span { opacity: 0.75; overflow: hidden; text-overflow: ellipsis; }
+.pj .empty { flex: 1; display: grid; place-items: center; color: var(--faint); text-align: center; }
+
+/* the ring */
+.pj .clk { position: relative; aspect-ratio: 1; flex: none; }
+.pj .clk svg { display: block; width: 100%; height: 100%; }
+.pj .r-dim { stroke: var(--dim); stroke-width: 0.7; }
+.pj .r-lit { stroke: var(--lit); stroke-width: 1.05; }
+.pj .r-hand { stroke: var(--hand); stroke-width: 1.9; }
+.pj .pd { fill: var(--pie); opacity: 0.38; }
+.pj .north { fill: var(--faint); }
+.pj .clk .tk { stroke: var(--faint); stroke-width: 0.5; }
+.pj .clk .sc { fill: var(--faint); font: 5px var(--data); text-anchor: middle; dominant-baseline: central; }
+.pj .clk .mid { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.12em; }
+.pj .clk .mid b { font-family: var(--num); font-weight: 400; font-size: calc(3.1em * var(--num-k)); line-height: 0.9; color: var(--text); text-shadow: 0 0 0.25em var(--bg), 0 0 0.25em var(--bg); }
+.pj .clk .mid span {
+  font-family: var(--gothic); font-size: calc(1em * var(--lab-k)); color: var(--lab); line-height: 0.95; text-shadow: 0 0 0.2em var(--bg);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pj .clk .mid em { font-style: normal; color: var(--field); text-transform: uppercase; }
+.pj .clk.bare .mid { inset: 0; }
+
+/* lots */
+.pj .tbl { display: grid; min-width: 0; align-content: start; }
+.pj .tbl > * { padding: 0.25em 0.4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px solid var(--well); }
+.pj .tbl > .h { color: var(--lab); border-bottom: 1px solid var(--rule); font-family: var(--gothic); font-size: calc(0.9em * var(--lab-k)); line-height: 1.1; }
+.pj .tbl .n { text-align: right; }
+.pj .tbl .o { color: var(--lab); }
+.pj .tbl .hit { background: var(--field); color: var(--field-ink); }
+.pj .wtbl { grid-template-columns: 3.2em minmax(0, 1fr) 3.2em 3.2em 3.9em; }
+
+/* session */
+.pj .sess { flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35em; }
+.pj .trk { display: flex; flex-direction: column; gap: 0.25em; min-width: 0; text-align: center; }
+.pj .trk > b { font-weight: 400; color: var(--lab); border-bottom: 1px solid var(--rule); }
+.pj .trk.hit > b { background: var(--field); color: var(--field-ink); }
+.pj .clip { height: 1.35em; flex: none; background: var(--well); display: flex; align-items: center; padding: 0 0.35em; color: var(--bg); overflow: hidden; }
+.pj .clip.yes { background: var(--up); }
+.pj .clip.no { background: var(--down); }
+.pj .meter { flex: 1; min-height: 0; width: 40%; margin: 0.2em auto 0; background: var(--well); display: flex; align-items: flex-end; }
+.pj .meter i { display: block; width: 100%; background: var(--text); transition: height 0.6s; }
+
+/* the chart */
+.pj .gp { flex: 1; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 3fr) minmax(0, 1fr); gap: 0.3em; }
+.pj .gp .q2 { display: flex; justify-content: space-between; gap: 1em; white-space: nowrap; overflow: hidden; }
+.pj .gp .q2 span:first-child { overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; font-size: 1.05em; }
+.pj .plot { position: relative; min-height: 0; margin-right: 2.8em; box-shadow: inset 0 0 0 1px var(--rule); }
+.pj .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pj .plot i { position: absolute; right: -2.8em; width: 2.5em; transform: translateY(-50%); font-style: normal; color: var(--faint); text-align: right; }
+.pj .plot i.now { background: var(--text); color: var(--bg); text-align: center; }
+.pj .plot .gl { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 2 3; }
+.pj .plot .ln { fill: none; stroke: var(--text); stroke-width: 1.4; }
+.pj .plot .vb { fill: var(--faint); }
+.pj .plot .vb.y { fill: var(--up); }
+
+/* hall time and the log */
+.pj .time { font-family: var(--num); font-size: calc(4.4em * var(--num-k)); line-height: 1; white-space: nowrap; }
+/* Newest on top; when there is no room the oldest lines are the ones cut. */
+.pj .log { display: flex; flex-direction: column; gap: 0.1em; margin-top: auto; min-width: 0; min-height: 0; flex: 0 1 auto; overflow: hidden; }
+.pj .log > span { flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the projection: a net of the ten most traded bets beside the latest trade's ring */
+.pj .split { flex: 1; min-height: 0; display: flex; gap: 1em; }
+.pj .net { position: relative; flex: 1; min-width: 0; min-height: 0; }
+.pj .net > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pj .net line { stroke: var(--rule); stroke-width: 1; }
+.pj .node { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; color: var(--lab); transition: left 1s, top 1s; }
+.pj .node .clk { width: 4.6em; margin: 0 auto 0.1em; background: var(--bg); border-radius: 50%; }
+.pj .node .clk .mid b { font-size: calc(1.45em * var(--num-k)); }
+.pj .node.hit > span { background: var(--field); color: var(--field-ink); padding: 0 0.3em; }
+.pj .pside { width: 38%; flex: none; display: flex; flex-direction: column; gap: 0.7em; min-height: 0; }
+/* As wide as the side column, but never so tall that the log under it is pushed out. */
+.pj .pside .clk { width: min(100%, 66cqh); align-self: center; }
+.pj .pside .clk .mid b { font-size: calc(4.4em * var(--num-k)); }
+.pj .pside .clk .mid span { font-size: calc(0.85em * var(--lab-k)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pj * { transition: none !important; }
+}

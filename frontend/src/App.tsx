@@ -13,6 +13,8 @@ import { PushTip } from './components/notifications/PushSettings';
 
 // The casino kiosk is a separate full-page app; its code loads only there.
 const GamesApp = React.lazy(() => import('./pages/games/GamesApp'));
+// So is the HQ wall for the projector.
+const ProjectorApp = React.lazy(() => import('./pages/projector/ProjectorApp'));
 import type { FallbackProps } from 'react-error-boundary';
 
 function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
@@ -68,6 +70,7 @@ function App() {
             <Router useTransitions={false}>
               <Routes>
                 <Route path='/games/*' element={<React.Suspense fallback={null}><GamesApp /></React.Suspense>} />
+                <Route path='/projector' element={<React.Suspense fallback={null}><ProjectorApp /></React.Suspense>} />
                 <Route path='*' element={<Shell />} />
               </Routes>
             </Router>
