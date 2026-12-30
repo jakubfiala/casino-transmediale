@@ -11,6 +11,7 @@ import {
 import SiteTabs from '../../tabs/SiteTabs';
 import AdminAddUser from './AddUser';
 import { InlineAlert } from '../../trade/TradeFields';
+import { ResetPasswordDialog } from './users/ResetPasswordDialog';
 import { UserQueueCounts } from './users/UserQueueCounts';
 import { UserQueuePager } from './users/UserQueuePager';
 import { UserQueueRow } from './users/UserQueueRow';
@@ -49,6 +50,7 @@ const UserQueueTab = ({ config }: { config: UserQueueConfig }) => {
   const queryClient = useQueryClient();
   const [actionError, setActionError] = useState('');
   const [pendingUsername, setPendingUsername] = useState('');
+  const [resettingUsername, setResettingUsername] = useState('');
   const [reasonByUsername, setReasonByUsername] = useState<Record<string, string>>({});
 
   const { query, search: searchQuery, setSearch: setSearchQuery, page, setPage, patch } = usePagedSearchQuery({
@@ -181,6 +183,7 @@ const UserQueueTab = ({ config }: { config: UserQueueConfig }) => {
                 pending={pendingUsername === user.username}
                 onReasonChange={(reason) => setReasonFor(user.username, reason)}
                 onAction={(action) => runUserAction(user.username, action)}
+                onResetPassword={() => setResettingUsername(user.username)}
               />
             ))}
             {!isLoading && users.length === 0 && (
@@ -194,6 +197,7 @@ const UserQueueTab = ({ config }: { config: UserQueueConfig }) => {
         </table>
         </div>
       </div>
+      {resettingUsername && <ResetPasswordDialog username={resettingUsername} onClose={() => setResettingUsername('')} />}
     </div>
   );
 };
@@ -215,7 +219,7 @@ function UserQueue({ defaultTab = 'Non-Moderators' }) {
       <div>
         <h2 id="user-governance-heading" className="section-title">User governance</h2>
         <p className="mt-1 max-w-prose text-body-sm text-fg-secondary">
-          Review users by moderator status and perform baseline moderator promotion or suspension actions.
+          Review users by moderator status and perform baseline moderator promotion or suspension actions, or reset a user's password.
         </p>
       </div>
       <SiteTabs tabs={tabsData} defaultTab={defaultTab} label="User governance sections" />

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -88,6 +89,8 @@ func TestModeratorsShareAdminAccessExceptUserManagement(t *testing.T) {
 	expect("mod", "PATCH", "/v0/admin/users/plain/role", `{"usertype":"MODERATOR","reason":"x"}`, http.StatusForbidden)
 	expect("mod", "PATCH", "/v0/admin/moderators/benched/suspension", `{"suspended":false,"reason":"x"}`, http.StatusForbidden)
 	expect("mod", "POST", "/v0/admin/createuser", `{"username":"sneaky"}`, http.StatusForbidden)
+	expect("mod", "POST", "/v0/admin/users/plain/password-reset", "", http.StatusForbidden)
+	expect("plain", "POST", "/v0/admin/users/plain/password-reset", "", http.StatusForbidden)
 
 	for _, route := range [][2]string{
 		{"GET", "/v0/admin/markets"},
@@ -108,5 +111,50 @@ func TestModeratorsShareAdminAccessExceptUserManagement(t *testing.T) {
 		}
 		expect("benched", route[0], route[1], `{}`, http.StatusForbidden)
 		expect("plain", route[0], route[1], `{}`, http.StatusForbidden)
+	}
+}
+
+func TestAdminResetsUserPassword(t *testing.T) {
+	t.Setenv("JWT_SIGNING_KEY", "test-secret-key-for-testing")
+	db := modelstesting.NewFakeDB(t)
+	seedServerTestData(t, db)
+	for username, role := range map[string]string{"boss": "ADMIN", "guest": "REGULAR", "robot": "REGULAR"} {
+		user := modelstesting.GenerateUser(username, 1000)
+		user.UserType = role
+		user.IsBot = username == "robot"
+		if err := db.Create(&user).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.Model(&models.User{}).Where("1 = 1").Update("must_change_password", false).Error; err != nil {
+		t.Fatal(err)
+	}
+	handler := buildTestHandler(t, db)
+	reset := func(username string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest("POST", "/v0/admin/users/"+username+"/password-reset", nil)
+		req.Header.Set("Authorization", "Bearer "+modelstesting.GenerateValidJWT("boss"))
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		return rec
+	}
+
+	for username, mustChange := range map[string]bool{"guest": true, "robot": false} {
+		rec := reset(username)
+		var body struct {
+			Result struct{ Password string }
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || rec.Code != http.StatusOK || len(body.Result.Password) != 16 {
+			t.Fatalf("reset %s: %d %v", username, rec.Code, err)
+		}
+		var user models.User
+		if err := db.Where("username = ?", username).First(&user).Error; err != nil {
+			t.Fatal(err)
+		}
+		if !user.CheckPasswordHash(body.Result.Password) || user.MustChangePassword != mustChange {
+			t.Fatalf("%s: new password not stored, or mustChangePassword = %v", username, user.MustChangePassword)
+		}
+	}
+	if rec := reset("nobody"); rec.Code != http.StatusNotFound {
+		t.Fatalf("unknown user: got %d", rec.Code)
 	}
 }

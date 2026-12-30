@@ -71,3 +71,9 @@ export const updateModeratorSuspension = ({ token, username, suspended, reason }
     reason,
   },
 });
+
+export const resetUserPassword = ({ token, username }: { token: Token; username: string }) => adminRequest<{ username: string; password: string }>({
+  path: `/v0/admin/users/${encodeURIComponent(username)}/password-reset`,
+  token,
+  method: 'POST',
+});

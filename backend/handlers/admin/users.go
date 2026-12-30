@@ -15,6 +15,7 @@ import (
 	"socialpredict/handlers/authhttp"
 	dusers "socialpredict/internal/domain/users"
 	authsvc "socialpredict/internal/service/auth"
+	"socialpredict/logger"
 )
 
 const defaultAdminUsersLimit = 100
@@ -25,6 +26,7 @@ type adminUserManager interface {
 	PromoteToModerator(ctx context.Context, username, actorUsername, reason string) (*dusers.User, error)
 	SuspendModerator(ctx context.Context, username, actorUsername, reason string, suspendedAt time.Time) (*dusers.User, error)
 	UnsuspendModerator(ctx context.Context, username, actorUsername, reason string) (*dusers.User, error)
+	ResetPassword(ctx context.Context, username string) (string, error)
 }
 
 type adminUserResponse struct {
@@ -52,6 +54,11 @@ type adminUsersResponse struct {
 type adminRoleUpdateRequest struct {
 	UserType string `json:"usertype"`
 	Reason   string `json:"reason"`
+}
+
+type adminPasswordResetResponse struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 type adminModeratorSuspensionRequest struct {
@@ -179,6 +186,37 @@ func UpdateAdminModeratorSuspensionHandler(svc adminUserManager, auth authsvc.Au
 			return
 		}
 		_ = handlers.WriteResult(w, http.StatusOK, adminUserResponseFromUser(user))
+	}
+}
+
+// ResetAdminUserPasswordHandler generates a new password for a user. The response is the only place it ever appears.
+func ResetAdminUserPasswordHandler(svc adminUserManager, auth authsvc.Authenticator) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			_ = handlers.WriteFailure(w, http.StatusMethodNotAllowed, handlers.ReasonMethodNotAllowed)
+			return
+		}
+		admin, ok := requireAdminForUserManagement(w, r, auth)
+		if !ok {
+			return
+		}
+		if svc == nil {
+			_ = handlers.WriteFailure(w, http.StatusInternalServerError, handlers.ReasonInternalError)
+			return
+		}
+		username, ok := adminUsernameFromRequest(w, r)
+		if !ok {
+			return
+		}
+
+		password, err := svc.ResetPassword(r.Context(), username)
+		if err != nil {
+			writeAdminUserError(w, err)
+			return
+		}
+		logger.LogInfo("AdminUsers", "ResetPassword", admin.Username+" reset the password of "+username)
+		w.Header().Set("Cache-Control", "no-store")
+		_ = handlers.WriteResult(w, http.StatusOK, adminPasswordResetResponse{Username: username, Password: password})
 	}
 }
 
