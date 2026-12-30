@@ -38,6 +38,10 @@ func (m adminUserManagerMock) UnsuspendModerator(ctx context.Context, username, 
 	return m.unsuspendFn(ctx, username, actorUsername, reason)
 }
 
+func (m adminUserManagerMock) ResetPassword(context.Context, string) (string, error) {
+	return "", dusers.ErrUserNotFound
+}
+
 func TestListAdminUsersHandlerReturnsUserQueue(t *testing.T) {
 	svc := adminUserManagerMock{
 		listFn: func(_ context.Context, filters dusers.ListFilters) ([]*dusers.User, error) {

@@ -259,6 +259,7 @@ x-route-family-migration-matrix:
         - /v0/admin/createuser
         - /v0/admin/users
         - /v0/admin/users/{username}/role
+        - /v0/admin/users/{username}/password-reset
         - /v0/admin/moderators/{username}/suspension
         - /v0/admin/markets
         - /v0/admin/markets/{id}/approve
@@ -3940,6 +3941,66 @@ paths:
                 $ref: '#/components/schemas/ReasonResponse'
         '500':
           description: Failed to update user role.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+
+  /v0/admin/users/{username}/password-reset:
+    post:
+      tags: [Users]
+      operationId: resetAdminUserPassword
+      summary: Reset a user's password (admin)
+      description: >
+        Admin-only endpoint that replaces the user's password with a generated one, returned only in this response.
+        Everyone but bots must change it at the next login.
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Password reset.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPasswordResetEnvelopeResponse'
+        '400':
+          description: Invalid username.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '401':
+          description: Authentication failed or token invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '403':
+          description: Admin privileges required.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '404':
+          description: User was not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '429':
+          description: Rate limit exceeded by shared security middleware.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReasonResponse'
+        '500':
+          description: Failed to reset the password.
           content:
             application/json:
               schema:
@@ -9826,6 +9887,22 @@ components:
         result:
           $ref: '#/components/schemas/AdminUsersResult'
 
+    AdminPasswordResetEnvelopeResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        result:
+          type: object
+          properties:
+            username:
+              type: string
+            password:
+              type: string
+              description: The generated password. It cannot be retrieved again.
+          required: [username, password]
+      required: [ok, result]
     AdminUserEnvelopeResponse:
       type: object
       required: [ok, result]

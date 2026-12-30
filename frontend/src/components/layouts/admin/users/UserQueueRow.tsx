@@ -21,9 +21,10 @@ interface UserQueueRowProps {
   pending: boolean;
   onReasonChange: (reason: string) => void;
   onAction: (action: UserAction) => void;
+  onResetPassword: () => void;
 }
 
-export const UserQueueRow = ({ user, reason, pending, onReasonChange, onAction }: UserQueueRowProps) => {
+export const UserQueueRow = ({ user, reason, pending, onReasonChange, onAction, onResetPassword }: UserQueueRowProps) => {
   const isModerator = user.usertype === 'MODERATOR';
   const isSuspended = isModerator && user.moderatorStatus === 'suspended';
   const isAdmin = user.usertype === 'ADMIN';
@@ -94,6 +95,9 @@ export const UserQueueRow = ({ user, reason, pending, onReasonChange, onAction }
               Unsuspend
             </button>
           )}
+          <button type="button" disabled={pending} onClick={onResetPassword} className="btn btn-sm btn-outline">
+            Reset password
+          </button>
         </div>
       </td>
     </tr>

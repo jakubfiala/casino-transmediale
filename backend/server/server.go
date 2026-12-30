@@ -591,6 +591,7 @@ func registerApplicationRoutes(router *mux.Router, db *gorm.DB, configService co
 	router.Handle("/v0/admin/createuser", securityMiddleware(http.HandlerFunc(adminhandlers.AddUserHandler(usersService, container.GetConfigService(), authService, requestSecurityService)))).Methods("POST")
 	router.Handle("/v0/admin/users", securityMiddleware(adminhandlers.ListAdminUsersHandler(usersService, authService))).Methods("GET")
 	router.Handle("/v0/admin/users/{username}/role", securityMiddleware(adminhandlers.UpdateAdminUserRoleHandler(usersService, authService))).Methods("PATCH")
+	router.Handle("/v0/admin/users/{username}/password-reset", securityMiddleware(adminhandlers.ResetAdminUserPasswordHandler(usersService, authService))).Methods("POST")
 	router.Handle("/v0/admin/moderators/{username}/suspension", securityMiddleware(adminhandlers.UpdateAdminModeratorSuspensionHandler(usersService, authService, time.Now))).Methods("PATCH")
 	router.Handle("/v0/admin/markets", securityMiddleware(adminhandlers.ListReviewMarketsHandler(marketsService, authService))).Methods("GET")
 	router.Handle("/v0/admin/markets/{id}/approve", securityMiddleware(markDiscoveryStaleOnSuccess(readModelSnapshotRepo, "market_status_changed", adminhandlers.ApproveMarketHandler(marketsService, authService)))).Methods("PATCH")
